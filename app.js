@@ -1,207 +1,78 @@
-const deck = [
-  {
-    id: 0,
-    name: "愚者",
-    symbol: "0",
-    image: "assets/cards/The Fool.png",
-    upright: "崭新的旅程正在展开，你站在悬崖边，怀揣着一颗赤子之心。前方的道路尚未定型，意味着无限的可能性与自由。此刻不妨大胆一些，像从未受过伤那样去信任直觉。",
-    reversed: "过于草率的出发，忽略脚下真实的危险。你可能在逃避某些必须面对的准备功课，仅凭一时冲动行事。停下来检视自己的行李——你真的带上了足够的东西吗？",
-    advice: "允许自己从零开始，但给这次出发留一个清醒的边界。跳之前，至少知道悬崖的边际在哪里。"
-  },
-  {
-    id: 1,
-    name: "魔术师",
-    symbol: "I",
-    image: "assets/cards/The Magician.png",
-    upright: "宇宙的四大元素齐聚于你的桌面，此刻你拥有将意念化为现实的力量。集中注意力，调动一切可用资源，你比想象中更有能力去显化目标。行动的时机就是现在。",
-    reversed: "桌上摆满了工具却无从下手，注意力被拉扯成碎片。你可能在刻意操控局面，却忽略了真实的能力尚未到位。小心那些华丽的承诺——无论来自他人还是自己。",
-    advice: "你已经有工具了，重点是把它们聚焦到一个可执行的动作上，而不是同时点亮所有蜡烛。"
-  },
-  {
-    id: 2,
-    name: "女祭司",
-    symbol: "II",
-    image: "assets/cards/The High Priestess.png",
-    upright: "帷幕之后有更深层的智慧正在流动。你不需要向外寻求答案，潜意识已经收到了信号，只是尚待翻译成语言。静坐、观察、等待是此刻最有力的行动。",
-    reversed: "直觉被喧哗淹没，你听不见内心的声音。信息被人为隐藏，或者你故意对自己隐瞒了什么。沉默本身变成了负担，而不是力量的来源。",
-    advice: "先别急着回应外界，答案可能藏在你没有说出口的感受里。揭开面纱的方式，是允许自己先看见。"
-  },
-  {
-    id: 3,
-    name: "皇后",
-    symbol: "III",
-    image: "assets/cards/The Empress.png",
-    upright: "丰饶的沃土正在孕育生命，创造力如泉涌般自然流露。你与自己的身体、感官、情绪建立了和谐的联系，滋养自己就是滋养整个世界。美和温暖是你此刻最重要的资源。",
-    reversed: "过度付出让你枯竭，创造力的井正在干涸。你可能太依赖他人的认可来确认自己的价值，忽略了对自己的照料。匮乏感正在悄悄侵蚀原本丰盛的心田。",
-    advice: "把能量放回身体和生活本身，稳定的照料会带来结果。先给自己浇水，才有余力灌溉别人。"
-  },
-  {
-    id: 4,
-    name: "皇帝",
-    symbol: "IV",
-    image: "assets/cards/The Emperor.png",
-    upright: "秩序正在建立，混乱被框入了可管理的结构。你拥有制定规则、划定边界的权力，稳定的领导力源于内在的自律。把视野放远，为长期的目标铺设坚实的基础。",
-    reversed: "控制欲膨胀成了僵化的教条，规则不再是保护而是牢笼。你可能在用权威掩盖内心的不安全感，或者恰恰相反——完全放弃了本该承担的责任。",
-    advice: "给局面设定清楚规则，温柔并不等于没有边界。结构存在的目的，是为了让人在其中安全地生长。"
-  },
-  {
-    id: 5,
-    name: "教皇",
-    symbol: "V",
-    image: "assets/cards/The Hierophant.png",
-    upright: "智慧的传承正在向你敞开大门，传统和经验是值得信赖的指南。或许有一位导师或体系能够帮你理解眼前的迷雾。在既有的框架中找到属于自己的位置，也是一种深刻的修行。",
-    reversed: "僵化的教条窒息了你的独立思考，你感到被规则捆绑却不敢挣脱。也可能你正在用叛逆的外衣掩盖对认同的饥渴。真正需要重新审视的，是你自己的信念根基。",
-    advice: "参考经验，但别把别人的答案误认成你的命运。真正的信仰是你亲身验证过的真相。"
-  },
-  {
-    id: 6,
-    name: "恋人",
-    symbol: "VI",
-    image: "assets/cards/The Lovers.png",
-    upright: "一个重要的选择摆在面前，这不是简单的对错题，而是价值观的对齐。深刻的连接正在形成——与爱人、与事业、与真实的自我的连接。坦诚和透明会带来真正的亲密。",
-    reversed: "犹豫在撕裂你的决心，天平迟迟无法倾斜。关系中出现不真诚的信号，或是你对自己不够诚实。价值冲突让你感到被两面拉扯，每一个选项都带着代价。",
-    advice: "真正的问题不是选谁，而是你愿意成为怎样的人。选择之后的承诺，比选择本身更重。"
-  },
-  {
-    id: 7,
-    name: "战车",
-    symbol: "VII",
-    image: "assets/cards/The Chariot.png",
-    upright: "两股相反的力量被你驯服在同一架战车上，朝着确定的方向碾压式推进。自律、意志和节奏感是你最大的武器。胜利不在终点，而在每一次把缰绳握紧的瞬间。",
-    reversed: "战车偏离了轨道，黑白双马在朝不同方向狂奔。内耗正在消耗你本可以用作推进的能量，目标太多等于没有目标。失控不是因为力道不够，而是方向散了。",
-    advice: "把力量收束到同一个方向，接下来靠节奏赢。别急着加速，先确认轮子还在轨上。"
-  },
-  {
-    id: 8,
-    name: "力量",
-    symbol: "VIII",
-    image: "assets/cards/Strength.png",
-    upright: "真正的力量不是压倒，而是驯服。你正在用耐心与温柔化解一头猛兽的敌意，内心的勇气大于外部的蛮力。持久而稳定的靠近，远比一次爆发的冲击更有力量。",
-    reversed: "自我怀疑正在耗尽你的内在火力，你感觉自己软弱，却忘了软弱本身也是人性的一部分。情绪被压抑得久了，变成了慢性耗竭。你需要的不是更强的自己，而是更接纳的自己。",
-    advice: "不要硬碰硬，最强的方式可能是稳定地靠近。温柔是你最被低估的武器。"
-  },
-  {
-    id: 9,
-    name: "隐士",
-    symbol: "IX",
-    image: "assets/cards/The Hermit.png",
-    upright: "提灯独自走入黑暗，不是为了逃避人群，而是为了寻找内心那片沉寂已久的地图。孤独此刻是养分，你正在与更高版本的自己对话。慢下来，答案会在静默中浮现。",
-    reversed: "独处变成了孤立，你切断了与外界的桥梁却找不到归路。迷失不是因为黑暗太深，而是你拒绝了他人的光。沉默太久会让回声也消失。",
-    advice: "退一步不是失败，是为了听见更真实的问题。但别忘了提着灯回来——智慧最终要回到人群中才有意义。"
-  },
-  {
-    id: 10,
-    name: "命运之轮",
-    symbol: "X",
-    image: "assets/cards/Wheel of Fortune.png",
-    upright: "轮盘正在转动，一个周期进入了关键的转折点。好运、机遇和意外的推力同时到场，你正被命运之手轻轻推向下一个阶段。顺势而为，你会发现自己站在了更高处。",
-    reversed: "命运之轮逆行，你感觉被卡在一个反复出现的课题里打转。抗拒变化只会让轮盘转得更慢，而每一次循环都带着相同的功课——学会了才能毕业。",
-    advice: "变化已经开始，顺势调整比强行固定更有利。轮子在转的时候，松手比抓紧更需要智慧。"
-  },
-  {
-    id: 11,
-    name: "正义",
-    symbol: "XI",
-    image: "assets/cards/Justice.png",
-    upright: "天平正在归零，因果法则开始显形。一个清晰、公平的决定将被做出，依据的是事实而非情绪。你被召唤以冷静和客观的眼光审视局面，真相是你的盟友。",
-    reversed: "天平倾斜了，偏见或未被看见的信息扭曲了判断。你可能在逃避一个必须承担的责任，或者被不公平对待却选择了沉默。迟到的公正仍在路上。",
-    advice: "回到事实本身，承认每个选择都带着后果。公正不是没有代价，而是代价由正确的人来承担。"
-  },
-  {
-    id: 12,
-    name: "倒吊人",
-    symbol: "XII",
-    image: "assets/cards/The Hanged Man.png",
-    upright: "你被倒吊在树上，却看见了别人永远看不到的角度。暂停不是惩罚，而是一种主动的臣服。有些问题不能用前进来解决，只能通过换一个完全颠倒的视角来理解。",
-    reversed: "停滞变成了僵局，你悬在半空却拒绝去看。无谓的牺牲正在消耗你的生命能量，拖延本身就是一种选择。是时候把自己放下来了。",
-    advice: "暂时慢下来，换一个角度看会发现出口。但不要迷恋悬挂的舒适——视角终需落地。"
-  },
-  {
-    id: 13,
-    name: "死神",
-    symbol: "XIII",
-    image: "assets/cards/Death.png",
-    upright: "一段旧章节正在被翻过，无可挽回的结束同时也是无可阻挡的新生。剥离的过程可能疼痛，但被清除的都是早已枯死的部分。让骨骸留在过去，你继续往前。",
-    reversed: "你紧紧抓住已经死去的东西不放——一段关系、一个身份、一个旧梦。抗拒告别让腐烂蔓延到了原本健康的土地上。改变不会因为你的抵触就绕道而行。",
-    advice: "让该结束的结束，新的空间不会凭空出现。悼念是必要的，但不要在墓碑旁建房子。"
-  },
-  {
-    id: 14,
-    name: "节制",
-    symbol: "XIV",
-    image: "assets/cards/Temperance.png",
-    upright: "对立的两极正在你的杯中融合为第三种可能。你用耐心缓慢地调配着生活——不过量、不枯竭、不极端。疗愈正在发生，不是因为猛药，而是因为恰好合适的温度。",
-    reversed: "生活的配方失衡了——某个部分过量而另一个部分被忽略。节奏混乱让身体和情绪都感到透支。你正在试图用极端手段解决一个需要微调的问题。",
-    advice: "别追求立刻定论，调和比取胜更重要。把两个杯子来回倒，直到温度刚好。"
-  },
-  {
-    id: 15,
-    name: "恶魔",
-    symbol: "XV",
-    image: "assets/cards/The Devil.png",
-    upright: "你看清了自己被什么锁住——欲望、执念、或是某种让你上瘾的模式。枷锁是真实存在的，但钥匙也在你身上。直视阴影面的那一刻，你已经开始了挣脱。",
-    reversed: "锁链已经松动，你开始看清那些束缚的本质不过是纸做的镣铐。旧习惯对你的控制力正在减弱，自由不再是遥远的概念，而是触手可及的实践。",
-    advice: "诚实看见你被什么吸引，也看见它要你付出什么。觉醒就是从问自己「我真的需要这个吗」开始的。"
-  },
-  {
-    id: 16,
-    name: "高塔",
-    symbol: "XVI",
-    image: "assets/cards/The Tower.png",
-    upright: "一道闪电劈开了你苦心构建的结构，崩塌来得猝不及防。然而倒塌的从来只是那些本就不稳的根基。真相之光虽然刺眼，却比黑暗中的安稳更值得信赖。",
-    reversed: "你预感到崩塌正在逼近，却拼命加固着注定破裂的墙。推迟倒塌只是在积累更大的势能。害怕失控本身，比实际的重建更消耗心力。",
-    advice: "不稳的结构正在暴露问题，重建会比修补更诚实。闪电过后，空气会格外干净。"
-  },
-  {
-    id: 17,
-    name: "星星",
-    symbol: "XVII",
-    image: "assets/cards/The Star.png",
-    upright: "风暴过后，你跪在清澈的水边仰望星空。空灵而坚实的希望正在重新填满胸腔——这不是盲目的乐观，而是经历过黑暗后真正的确信。疗愈如泉水自然流淌。",
-    reversed: "希望的光芒被乌云遮蔽，你暂时看不见前路。信心像漏水的碗，怎么都装不满。但星星本身并没有消失，只是被暂时的迷雾遮挡了。",
-    advice: "把注意力放回长期愿景，微弱的光也能指路。你先相信光还在，眼睛才能重新适应黑暗。"
-  },
-  {
-    id: 18,
-    name: "月亮",
-    symbol: "XVIII",
-    image: "assets/cards/The Moon.png",
-    upright: "月光把一切照得暧昧而变形，你正在穿越一片情绪的沼泽。界限模糊了，直觉和幻觉交织在一起。不要急着判明真假，有些真相只能在迷雾中显现。",
-    reversed: "迷雾开始散开，真相的轮廓从朦胧中浮现。焦虑虽然仍在，但它的源头终于可以被辨认了。隐藏的恐惧一旦被命名，就会失去大部分魔力。",
-    advice: "此刻不适合草率定案，先分清事实和想象。月光虽美，别指望靠它来测距。"
-  },
-  {
-    id: 19,
-    name: "太阳",
-    symbol: "XIX",
-    image: "assets/cards/The Sun.png",
-    upright: "正午的阳光毫无保留地洒落，一切都清晰可见。喜悦从简单的存在中涌出，不带条件和阴影。你正站在生命力最旺盛的时刻，成功不是问题，享受就好。",
-    reversed: "阳光被薄云遮住，不是阴天，只是不够明亮。过度的乐观可能让你忽略了真实的瑕疵。短暂的迟滞不代表光芒的消逝，稍等片刻云就会散。",
-    advice: "让事情简单一点，坦率和可见度会带来帮助。阳光最擅长的事，就是让人看清自己。"
-  },
-  {
-    id: 20,
-    name: "审判",
-    symbol: "XX",
-    image: "assets/cards/Judgement.png",
-    upright: "号角吹响，来自深处的一声召唤唤醒了沉睡的自我。旧账被清算、旧伤被承认，你的灵魂正在整理过往的碎片并重新出发。觉醒伴随着责任，但那是一种轻盈的责任。",
-    reversed: "你听不见号角，或者听见了却假装没听见。过度的自我批判让赎罪的循环迟迟无法结束。害怕改变让你选择留在敞开的墓穴里。",
-    advice: "你已经听见召唤，接下来需要回应，而不是继续证明自己有资格回应。"
-  },
-  {
-    id: 21,
-    name: "世界",
-    symbol: "XXI",
-    image: "assets/cards/The World.png",
-    upright: "一个完整的循环在这里画上了句号——你抵达了，你完成了，你成为了。桂冠环绕的不只是一段旅程的终点，更是下一段旅程的入场券。圆满不是结束，是圆满地开始。",
-    reversed: "最后一步卡住了，你距闭环只差一个动作却迟迟不动。未完成的线头散落各处，让你无法宣告结束。圆满被推迟，但并未被否决。",
-    advice: "把最后一步做完，真正的结束会释放下一段旅程。不要停在距终点一米的地方。"
-  }
+const clowCards = [
+  ["光", "THE LIGHT", "光_the_light.jpeg", "掌管光与明亮能量，是与「暗」成对的属性牌；它象征照亮、显现、信任与正向魔力的核心。"],
+  ["暗", "THE DARK", "暗_the_dark.jpeg", "掌管黑暗与遮蔽，是与「光」成对的属性牌；它象征未知、静默、隐藏处与需要被承认的阴影。"],
+  ["火", "THE FIREY", "火_the_firey.jpeg", "四大元素牌之一，能制造并操纵火焰与高温；它象征爆发、热量、行动力和具有破坏性的强能量。"],
+  ["地", "THE EARTHY", "地_the_earthy.jpeg", "四大元素牌之一，能操纵土地、岩石与地形震动；它象征根基、重量、现实结构和不可忽视的稳定力量。"],
+  ["风", "THE WINDY", "风_the_windy.jpeg", "四大元素牌之一，能操纵风、气流与束缚；它象征流动、传递、柔性控制和看不见却能改变局面的力量。"],
+  ["水", "THE WATERY", "水_the_watery.jpeg", "四大元素牌之一，能制造和操纵水流；它象征情绪、包覆、冲刷、关系流向和强大的适应力。"],
+  ["翔", "THE FLY", "翔_the_fly.jpeg", "能赋予飞行能力，让使用者或物体离开地面；它象征视野抬升、自由移动和从限制中脱离。"],
+  ["影", "THE SHADOW", "影_the_shadow.jpeg", "能操纵影子、藏身于阴影或让影子实体化；它象征潜意识、投射、隐秘动机和不易直视的部分。"],
+  ["树", "THE WOOD", "树_the_wood.jpeg", "能操纵树木、藤蔓和植物生长；它象征生命力、扎根、缓慢扩展与需要耐心照料的关系。"],
+  ["雨", "THE RAIN", "雨_the_rain.jpeg", "能召来降雨并改变湿润程度；它象征清洗、释放、情绪落下和柔和但持续的滋养。"],
+  ["跳", "THE JUMP", "跳_the_jump.jpeg", "能让使用者大幅跳跃并安全落地；它象征弹性、突破、轻盈尝试和越过眼前阻碍。"],
+  ["幻", "THE ILLUSION", "幻_the_illusion.jpeg", "能制造依观看者内心而变化的幻象；它象征误认、想象、愿望投射和辨认真假的必要。"],
+  ["静", "THE SILENT", "静_the_silent.jpeg", "能制造绝对安静，排除打破沉默的人或声音；它象征噤声、边界、暂停表达和被迫安静的空间。"],
+  ["雷", "THE THUNDER", "雷_the_thunder.jpeg", "能操纵雷电并释放强烈电击；它象征突发冲击、惊醒、压力释放和快速改变局面的力量。"],
+  ["剑", "THE SWORD", "剑_the_sword.jpeg", "能把魔杖化为剑并增强切断与战斗能力；它象征决断、边界、斩断混乱和直接面对。"],
+  ["花", "THE FLOWER", "花_the_flower.jpeg", "能创造大量花朵和花瓣，常与庆祝氛围相连；它象征祝福、魅力、自然绽放与情感表达。"],
+  ["盾", "THE SHIELD", "盾_the_shield.jpeg", "能制造防护屏障，保护人、物或重要空间；它象征守护、防御、安全感和需要被保全的核心。"],
+  ["时", "THE TIME", "时_the_time.jpeg", "能干预时间流动，如停止、倒回或拖慢局部时间；它象征时机、周期、延迟和对节奏的掌控。"],
+  ["力", "THE POWER", "力_the_power.jpeg", "能赋予或展现巨大的物理力量；它象征体力、意志、较量、坚持和直接推动局面的能量。"],
+  ["雾", "THE MIST", "雾_the_mist.jpeg", "能制造具有侵蚀性的雾气，使事物朦胧甚至被腐蚀；它象征模糊边界、过渡、侵蚀和看不清的风险。"],
+  ["岚", "THE STORM", "岚_the_storm.jpeg", "能制造风暴、强风和剧烈天气；它象征动荡、清场、混乱中的能量释放和不可拖延的变化。"],
+  ["浮", "THE FLOAT", "浮_the_float.jpeg", "能让人或物体漂浮升起；它象征松手、轻量化、脱离惯性和暂时离开重力般的压力。"],
+  ["消", "THE ERASE", "消_the_erase.jpeg", "能让人或物从现场消失，像被暂时抹去；它象征清除、遗忘、缺席和被移出视野的问题。"],
+  ["灯", "THE GLOW", "灯_the_glow.jpeg", "能制造微小柔和的光点；它象征微光、提示、温柔照明和黑暗中不刺眼的线索。"],
+  ["移", "THE MOVE", "移_the_move.jpeg", "能移动或短距离转移物体，尤其是小物件；它象征位置变化、路径调整和看似微小却关键的转移。"],
+  ["斗", "THE FIGHT", "斗_the_fight.jpeg", "拥有强烈战斗本能和武术能力；它象征竞争、正面对抗、自我证明和需要分出胜负的张力。"],
+  ["轮", "THE LOOP", "轮_the_loop.jpeg", "能制造循环空间，让人反复回到原点；它象征重复模式、困局、未完成课题和需要找到出口的循环。"],
+  ["眠", "THE SLEEP", "眠_the_sleep.jpeg", "能让目标陷入睡眠；它象征休息、停机、回避清醒状态和身体或心智的恢复需求。"],
+  ["歌", "THE SONG", "歌_the_song.jpeg", "能模仿并再现听过的歌声；它象征声音、共鸣、表达、模仿与情绪通过旋律被传达。"],
+  ["小", "THE LITTLE", "小_the_little.jpeg", "能让人或物缩小；它象征细节、轻量、退回小尺度和用柔软方式处理问题。"],
+  ["镜", "THE MIRROR", "镜_the_mirror.jpeg", "能复制他人的外貌并呈现映照；它象征反射、替身、自我确认和关系中的投射。"],
+  ["迷", "THE MAZE", "迷_the_maze.jpeg", "能创造复杂迷宫，让人困在难以辨认的路径中；它象征绕路、选择过载、探索和寻找出口。"],
+  ["回", "THE RETURN", "回_the_return.jpeg", "能让人回到过去的时间点或重返旧场景；它象征回溯、复盘、旧事重现和重新理解过去。"],
+  ["击", "THE SHOT", "击_the_shot.jpeg", "能发射会追踪目标的魔法弹；它象征精准、锁定、快速出手和目标导向的攻击性。"],
+  ["甘", "THE SWEET", "甘_the_sweet.jpeg", "能让食物或环境变甜、使甜味扩散；它象征安抚、甜意、诱惑和让紧张变柔和的力量。"],
+  ["驱", "THE DASH", "驱_the_dash.jpeg", "能赋予高速奔跑和快速移动能力；它象征速度、冲刺、逃离或抢先一步的行动。"],
+  ["大", "THE BIG", "大_the_big.jpeg", "能让人或物变大；它象征放大、扩张、影响力增加和问题规模被看见。"],
+  ["创", "THE CREATE", "创_the_create.jpeg", "以书本形态出现，能让写下的内容成真；它象征创造、叙事成形、想象落地和言语的生成力。"],
+  ["替", "THE CHANGE", "替_the_change.jpeg", "能交换两个人的意识或身体状态；它象征互换立场、身份变化、角色错位和从对方角度理解。"],
+  ["冻", "THE FREEZE", "冻_the_freeze.jpeg", "能制造冰冻并封住目标行动；它象征停滞、冷却、保存现状和情绪或局面的冻结。"],
+  ["矢", "THE ARROW", "矢_the_arrow.jpeg", "能连续射出大量箭矢；它象征方向、瞄准、直线推进和集中火力。"],
+  ["泡", "THE BUBBLES", "泡_the_bubbles.jpeg", "能制造泡泡，常用于清洁或包覆；它象征净化、轻盈、玩心和以柔软方式处理污浊。"],
+  ["波", "THE WAVE", "波_the_wave.jpeg", "能制造波浪和水面起伏；它象征起落、传播、顺势而动和情绪波动。"],
+  ["秤", "THE LIBRA", "秤_the_libra.jpeg", "能判断对方是否说谎；它象征诚实、公平、称量真伪和看清话语背后的可信度。"],
+  ["拔", "THE THROUGH", "拔_the_through.jpeg", "能让使用者穿过墙壁或物体；它象征穿越阻隔、越界、通行和不按常规路径通过。"],
+  ["雪", "THE SNOW", "雪_the_snow.jpeg", "能制造降雪与寒冷环境；它象征覆盖、降温、纯净、静置和柔和掩埋。"],
+  ["声", "THE VOICE", "声_the_voice.jpeg", "能夺取或保存他人的声音；它象征表达权、被听见、声音的归属和沟通中的缺席。"],
+  ["锁", "THE LOCK", "锁_the_lock.jpeg", "能锁住房间、门或空间入口；它象征封闭、限制、钥匙、隐私和暂时不能进入的领域。"],
+  ["云", "THE CLOUD", "云_the_cloud.jpeg", "能操纵云层和云状形态；它象征未定形、遮蔽、漂浮变化和局势尚未凝结。"],
+  ["梦", "THE DREAM", "梦_the_dream.jpeg", "能影响梦境并显现预兆性的梦；它象征潜意识、愿景、预感和睡梦中的讯息。"],
+  ["砂", "THE SAND", "砂_the_sand.jpeg", "能操纵沙子并改变沙的流动形态；它象征流逝、细小积累、松散结构和难以握紧的事物。"],
+  ["双", "THE TWIN", "双_the_twin.jpeg", "以成对形式行动，强调同步、复制与双重力量；它象征对应关系、伙伴、镜像行动和双倍影响。"],
+  ["无", "THE NOTHING", "无_the_nothing.jpeg", "为平衡其他库洛牌的正向魔力而存在，拥有抹消与归零的负向力量；它象征空无、失去、归零和被清空后的巨大空间。"]
 ];
 
+const deck = clowCards.map(([name, symbol, file, baseMeaning], id) => ({
+  id,
+  name,
+  symbol,
+  image: `assets/cards/${file}`,
+  baseMeaning,
+  upright: baseMeaning,
+  reversedMeaning: `「${name}」的基础力量处在受阻、过量或偏移的状态。解读时请先参考它的牌面能力：${baseMeaning}`,
+}));
+
+const deepSeekConfig = {
+  endpoint: "https://api.deepseek.com/chat/completions",
+  model: "deepseek-chat",
+  temperature: 0.72,
+  maxTokens: 980
+};
+
 const roles = {
-  single: [""],
-  three: ["过去", "现在", "建议"]
+  single: [""]
 };
 
 const state = {
@@ -215,7 +86,20 @@ const state = {
   selectedIndices: [],
   pendingCards: [],
   pendingReading: null,
-  pointerTrail: [],
+  question: "",
+  drawnAt: "",
+  isReadingLoading: false,
+  questionFadeTimer: null,
+  orbitFrame: null,
+  orbitLastTick: 0,
+  orbitOffset: 0,
+  orbitRadiusX: 420,
+  orbitRadiusY: 92,
+  orbitLift: 92,
+  reduceMotion: false,
+  orbitStopped: false,
+  orbitStoppedAt: 0,
+  orbitCards: [],
   smoothedPalm: null,
   waveStart: null,
   prevFingertipsY: null,
@@ -225,7 +109,8 @@ const state = {
   fistSeenAt: 0,
   lastStageAt: 0,
   lastGestureAt: 0,
-  history: JSON.parse(localStorage.getItem("tarotHistory") || "[]")
+  _enhancedLift: 0,
+  history: JSON.parse(localStorage.getItem("clowTarotHistory") || "[]")
 };
 
 const els = {
@@ -241,20 +126,23 @@ const els = {
   tableau: document.querySelector("#tableau"),
   selection: document.querySelector("#selectionFrame"),
   drawnStage: document.querySelector("#drawnCardsStage"),
-  ritualLabel: document.querySelector("#ritualLabel"),
   deckHint: document.querySelector("#deckHint"),
   interpretation: document.querySelector("#interpretation"),
   title: document.querySelector("#readingTitle"),
   copy: document.querySelector("#copyButton"),
+  magicCircle: document.querySelector("#magicCircle"),
+  bubbleText: document.querySelector("#bubbleText"),
+  questionForm: document.querySelector("#questionForm"),
+  questionInput: document.querySelector("#questionInput"),
+  apiModal: document.querySelector("#apiModal"),
+  apiForm: document.querySelector("#apiForm"),
+  apiKeyInput: document.querySelector("#apiKeyInput"),
+  apiSkip: document.querySelector("#apiSkip"),
 };
-
-document.querySelectorAll(".segment").forEach((button) => {
-  button.addEventListener("click", () => setSpread(button.dataset.spread));
-});
 
 els.draw.addEventListener("click", () => {
   if (state.ritualStage === "revealed") resetRitual();
-  else performReading("button");
+  else advanceFallbackRitual();
 });
 els.deck.addEventListener("click", advanceFallbackRitual);
 els.deck.addEventListener("keydown", (event) => {
@@ -265,25 +153,25 @@ els.deck.addEventListener("keydown", (event) => {
 });
 els.camera.addEventListener("click", toggleCamera);
 els.copy.addEventListener("click", copyReading);
+els.questionForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  sealQuestion();
+});
+els.apiForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  saveDeepSeekApiKey();
+});
+els.apiSkip.addEventListener("click", hideDeepSeekModal);
 els.tableau.addEventListener("pointermove", handlePointerSelect);
 els.tableau.addEventListener("click", () => {
-  if (state.ritualStage === "spread") extractSelection("pointer");
-  else if (state.ritualStage === "drawn") revealPendingReading("pointer");
+  if (state.ritualStage === "spread") stopOrbit("点击停牌：再次点击增强这张牌");
 });
 els.drawnStage.addEventListener("click", () => {
   if (state.ritualStage === "drawn") revealPendingReading("card");
 });
 
 resetRitual();
-
-function setSpread(spread) {
-  state.spread = spread;
-  document.querySelectorAll(".segment").forEach((button) => {
-    const isActive = button.dataset.spread === spread;
-    button.classList.toggle("active", isActive);
-    button.setAttribute("aria-pressed", String(isActive));
-  });
-}
+initDeepSeekModal();
 
 async function toggleCamera() {
   if (state.cameraController) {
@@ -349,7 +237,6 @@ function handleHandResults(results) {
     els.meter.style.width = "0%";
     state.stableOpenFrames = 0;
     state.stableFistFrames = 0;
-    state.pointerTrail = [];
     state.waveStart = null;
     state.prevFingertipsY = null;
     state.smoothedPalm = null;
@@ -385,14 +272,6 @@ function inferGesture(points) {
   const fingertipsVelocityY = state.prevFingertipsY != null ? (fingertipsY - state.prevFingertipsY) : 0;
   state.prevFingertipsY = fingertipsY;
 
-  state.pointerTrail.push({ time: now, x: palm.x, y: palm.y });
-  state.pointerTrail = state.pointerTrail.filter((item) => now - item.time < 760);
-  const trailFirst = state.pointerTrail[0] || { x: palm.x, y: palm.y };
-  const trailElapsed = Math.max(1, now - trailFirst.time);
-  const trailDx = palm.x - trailFirst.x;
-  const trailDy = palm.y - trailFirst.y;
-  const velocityX = trailDx / trailElapsed;
-
   // Wave-down: capture start when fingertips accelerate downward
   if (fingertipsVelocityY > 0.0008 && !state.waveStart) {
     state.waveStart = { time: now, y: fingertipsY };
@@ -409,9 +288,6 @@ function inferGesture(points) {
     waveDown = waveDy > 0.5 && waveElapsed > 120 && waveElapsed < 760;
   }
 
-  // Swipe-right: use trail for horizontal detection
-  const swipeRight = trailDx > 0.12 && Math.abs(trailDy) < 0.18 && trailElapsed > 120 && trailElapsed < 760 && velocityX > 0.00028;
-
   return {
     palm,
     extendedCount,
@@ -419,7 +295,6 @@ function inferGesture(points) {
     isStableOpen: state.stableOpenFrames >= 5,
     isFist,
     isStableFist: state.stableFistFrames >= 4,
-    swipeRight,
     waveDown
   };
 }
@@ -458,72 +333,80 @@ function processGesture(gesture) {
 
   if (state.ritualStage === "idle" && gesture.isStableOpen) {
     if (!state.openSeenAt) state.openSeenAt = now;
-    if (now - state.openSeenAt > 220) enterTopView("五指保持：牌堆切换为俯视视角");
+    if (now - state.openSeenAt > 220) spreadTableau("五指张开：库洛牌环开始旋转");
     return;
   }
   if (!gesture.isOpen) state.openSeenAt = 0;
 
-  if (state.ritualStage === "top" && gesture.swipeRight) {
-    spreadTableau("右滑完成：牌面已经摊开");
-    return;
-  }
-
   if (state.ritualStage === "spread") {
-    updateSelectionFromPoint(gesture.palm, true);
-    if (gesture.waveDown || gesture.isStableFist) extractSelection("gesture");
-    return;
-  }
-
-  if (state.ritualStage === "drawn" && gesture.isStableFist) {
-    if (!state.fistSeenAt) state.fistSeenAt = now;
-    if (now - state.fistSeenAt > 180) {
-      els.status.textContent = "已识别握拳，重新伸开手掌即可解读";
-      els.portal.classList.add("active");
+    if (gesture.isStableFist) {
+      if (!state.fistSeenAt) state.fistSeenAt = now;
+      if (now - state.fistSeenAt > 180) stopOrbit("握拳停牌：张开手掌增强这张牌");
+    } else if (!gesture.isFist) {
+      state.fistSeenAt = 0;
     }
     return;
   }
 
-  if (state.ritualStage === "drawn" && gesture.isStableOpen && state.fistSeenAt && now - state.fistSeenAt > 260 && now - state.fistSeenAt < 3200) {
-    revealPendingReading("gesture");
+  if (state.ritualStage === "stopped" && gesture.isStableOpen) {
+    if (!state.openSeenAt) state.openSeenAt = now;
+    if (now - state.openSeenAt > 180) enhanceCard("张开手掌：卡牌增强，手掌下按抽出");
     return;
   }
 
-  if (!gesture.isFist && state.ritualStage === "drawn" && now - state.fistSeenAt > 3200) state.fistSeenAt = 0;
+  if (state.ritualStage === "highlighted" && gesture.isStableFist) {
+    if (!state.fistSeenAt) state.fistSeenAt = now;
+    if (now - state.fistSeenAt > 180) extractSelection("gesture");
+    return;
+  }
+  if (!gesture.isFist && state.ritualStage === "highlighted") state.fistSeenAt = 0;
+
+  if (state.ritualStage === "drawn" && gesture.isStableOpen) {
+    if (!state.openSeenAt) state.openSeenAt = now;
+    if (now - state.openSeenAt > 180) revealPendingReading("gesture");
+    return;
+  }
+  if (!gesture.isOpen && state.ritualStage === "drawn") state.openSeenAt = 0;
 }
 
 function getCameraHint() {
   const hints = {
-    idle: "五指张开切换俯视",
-    top: "手掌右滑摊开牌组",
-    spread: state.spread === "three"
-      ? "左右滑动框选，下挥或捏合四指依次选择 3 张牌"
-      : "左右滑动框选，下挥或捏合四指选择卡牌",
-    drawn: "握拳，张开五指，牌意显现",
-    revealed: "点击立即抽牌，开始下一轮"
+    idle: "五指张开，启动库洛牌环",
+    spread: "握拳选择库洛牌",
+    stopped: "张开手掌，抽出库洛牌",
+    highlighted: "握拳，封印解除！",
+    drawn: "张开手掌，牌意显现",
+    revealed: "点击立即占卜，开始下一轮"
   };
   return hints[state.ritualStage] || hints.idle;
 }
 
 function getFallbackHint() {
   const hints = {
-    idle: "点击牌组或左下角开启手势，进行占卜",
-    top: "点击摊开牌组",
-    spread: state.spread === "three"
-      ? "点击依次选择 3 张牌"
-      : "点击选择卡牌",
-    drawn: "点击卡牌，牌意显现",
-    revealed: "点击立即抽牌，开始下一轮"
+    idle: "点击立即占卜或开启手势，启动库洛牌环",
+    spread: "点击牌环，选择库洛牌",
+    stopped: "点击抽出这张库洛牌",
+    highlighted: "点击库洛牌，封印解除！",
+    drawn: "点击库洛牌，牌意显现",
+    revealed: "点击立即占卜，开始下一轮"
   };
   return hints[state.ritualStage] || hints.idle;
 }
 
 function resetRitual() {
+  if (state.questionFadeTimer) {
+    window.clearTimeout(state.questionFadeTimer);
+    state.questionFadeTimer = null;
+  }
   state.ritualStage = "idle";
   state.selectedIndex = 0;
   state.pendingCards = [];
   state.pendingReading = null;
+  state.question = "";
+  state.drawnAt = "";
+  state.isReadingLoading = false;
   state.tableauCards = createTableau();
-  state.pointerTrail = [];
+  state.orbitStopped = false;
   state.smoothedPalm = null;
   state.stableOpenFrames = 0;
   state.stableFistFrames = 0;
@@ -533,118 +416,146 @@ function resetRitual() {
   els.deckZone.className = "deck-zone idle";
   els.deckHint.textContent = state.cameraReady ? getCameraHint() : getFallbackHint();
   els.drawnStage.innerHTML = "";
-  els.drawnStage.classList.remove("single-card");
-  document.body.classList.remove("reading-visible");
+  if (els.bubbleText) els.bubbleText.textContent = "";
+  if (els.questionInput) els.questionInput.value = "";
+  document.body.classList.remove("reading-visible", "question-fading");
+  document.body.classList.add("question-visible");
   renderTableau();
+  stopOrbitAnimation();
   hideSelection();
 }
 
-function enterTopView(message) {
-  state.ritualStage = "top";
-  markStageChange();
-  els.deckZone.className = "deck-zone top-view";
-  els.deckHint.textContent = state.cameraReady ? getCameraHint() : getFallbackHint();
-  els.status.textContent = message;
-  pulsePortal();
+function initDeepSeekModal() {
+  if (!els.apiModal || getDeepSeekApiKey()) return;
+  window.setTimeout(() => {
+    document.body.classList.add("api-modal-visible");
+    els.apiModal.setAttribute("aria-hidden", "false");
+    els.apiKeyInput?.focus();
+  }, 220);
+}
+
+function saveDeepSeekApiKey() {
+  const apiKey = els.apiKeyInput?.value.trim() || "";
+  if (!apiKey) {
+    els.apiKeyInput?.focus();
+    return;
+  }
+  localStorage.setItem("clowTarotDeepSeekApiKey", apiKey);
+  hideDeepSeekModal();
+}
+
+function hideDeepSeekModal() {
+  document.body.classList.remove("api-modal-visible");
+  els.apiModal?.setAttribute("aria-hidden", "true");
+}
+
+function sealQuestion() {
+  const rawQuestion = els.questionInput?.value.trim() || "";
+  state.question = rawQuestion || "此刻我需要看见什么讯息？";
+  document.body.classList.add("question-fading");
+  document.body.classList.remove("question-visible");
+  if (state.questionFadeTimer) window.clearTimeout(state.questionFadeTimer);
+  state.questionFadeTimer = window.setTimeout(() => {
+    document.body.classList.remove("question-fading");
+    state.questionFadeTimer = null;
+  }, 1000);
+  renderQuestionBubble();
+  return state.question;
 }
 
 function spreadTableau(message) {
+  sealQuestion();
   state.ritualStage = "spread";
   state.selectedIndices = [];
+  state.orbitStopped = false;
   markStageChange();
   els.deckZone.className = "deck-zone spread";
   els.deckHint.textContent = state.cameraReady ? getCameraHint() : getFallbackHint();
   els.status.textContent = message;
   renderTableau();
-  highlightCard(state.selectedIndex);
+  startOrbit();
   pulsePortal();
 }
 
 function extractSelection(source) {
-  // For gesture source, add the currently highlighted card to selection
-  if (source === "gesture" && state.spread === "three") {
-    if (!state.selectedIndices.includes(state.selectedIndex)) {
-      state.selectedIndices.push(state.selectedIndex);
-    }
-    els.tableau.querySelectorAll(".gesture-card").forEach((card) => {
-      card.classList.toggle("selected", state.selectedIndices.includes(Number(card.dataset.index)));
-    });
+  let isOrbitDraw = state.ritualStage === "stopped" || state.ritualStage === "highlighted" || state.orbitStopped;
+  if (state.ritualStage === "spread") {
+    stopOrbit();
+    isOrbitDraw = true;
   }
 
-  if (state.spread === "three" && state.selectedIndices.length < 3) {
-    const hint = state.cameraReady
-      ? `已选 ${state.selectedIndices.length}/3 张，下挥或捏合四指继续选择`
-      : `已选 ${state.selectedIndices.length}/3 张，请继续点击选择`;
-    els.deckHint.textContent = hint;
-    state.lastGestureAt = Date.now();
-    state.waveStart = null;
-    return;
-  }
   const cards = cardsFromSelection();
   state.pendingCards = cards;
-  state.pendingReading = buildReading(cards, "", source);
+  state.drawnAt = new Date().toLocaleString("zh-CN", { hour12: false });
+  state.pendingReading = buildReading(cards, state.question, source, state.drawnAt);
   state.ritualStage = "drawn";
   markStageChange();
   els.deckZone.className = "deck-zone drawn";
   els.deckHint.textContent = state.cameraReady ? getCameraHint() : getFallbackHint();
-  els.status.textContent = "向下挥动完成抽牌：握拳再伸开进入解读";
+  els.status.textContent = "库洛牌已抽出：点击卡牌查看牌意";
+  animateChosenCard();
   renderCards(cards);
   els.title.textContent = "牌已抽出，等待解读手势";
-  els.interpretation.innerHTML = `<p>牌已经离开牌堆。握拳，保持一下，再重新张开手掌，牌意会在这里显现。</p>`;
+  els.interpretation.innerHTML = `<p>牌已经离开牌环。等它翻到正面后，点击卡牌，牌意会在这里显现。</p>`;
   document.body.classList.remove("reading-visible");
   pulsePortal();
 }
 
-function revealPendingReading(source) {
-  if (!state.pendingCards.length || !state.pendingReading) return;
-  renderInterpretation(state.pendingReading);
-  els.title.textContent = state.pendingCards.length > 1 ? "三张牌意已显现" : "牌意已显现";
+async function revealPendingReading(source) {
+  if (!state.pendingCards.length || !state.pendingReading || state.isReadingLoading) return;
+  state.isReadingLoading = true;
+  renderQuestionBubble();
+  els.title.textContent = "牌意已显现";
   document.body.classList.add("reading-visible");
+  renderInterpretation([{ title: "DeepSeek 解读生成中", text: "库洛牌讯息已经显现，正在把问题、牌面、正逆位与抽卡时间交给 DeepSeek 整理成固定模板。" }]);
   els.status.textContent = source === "gesture" ? "握拳再张开：牌意解读完成" : "点击兜底：牌意解读完成";
-  saveHistory(state.pendingCards, state.pendingReading);
-  state.ritualStage = "revealed";
-  markStageChange();
-  els.deckZone.className = "deck-zone drawn revealed";
-  els.deckHint.textContent = "点击立即抽牌，开始下一轮";
-  pulsePortal();
+  try {
+    const aiText = await requestDeepSeekReading(state.pendingCards, state.question, source, state.drawnAt);
+    if (aiText) {
+      state.pendingReading = textToReading(aiText);
+    }
+  } catch (error) {
+    state.pendingReading = [
+      { title: "DeepSeek 暂不可用", text: "未能连接到 DeepSeek 或尚未配置 API Key。本次先使用本地固定模板完成解读。" },
+      ...buildReading(state.pendingCards, state.question, source, state.drawnAt)
+    ];
+  } finally {
+    renderInterpretation(state.pendingReading);
+    saveHistory(state.pendingCards, state.pendingReading);
+    saveMarkdownRecord(state.question, state.pendingReading);
+    state.isReadingLoading = false;
+    state.ritualStage = "revealed";
+    markStageChange();
+    els.deckZone.className = "deck-zone drawn revealed";
+    els.deckHint.textContent = state.cameraReady ? getCameraHint() : getFallbackHint();
+    pulsePortal();
+  }
+}
+
+function renderQuestionBubble() {
+  if (!els.bubbleText) return;
+  els.bubbleText.textContent = state.question || "此刻我需要看见什么讯息？";
 }
 
 function advanceFallbackRitual() {
-  if (state.ritualStage === "idle") enterTopView("点击牌堆：切换为俯视视角");
-  else if (state.ritualStage === "top") spreadTableau("点击牌堆：牌面已经摊开");
-  else if (state.ritualStage === "spread") extractSelection("deck");
+  if (state.ritualStage === "idle") spreadTableau("库洛牌环开始旋转");
+  else if (state.ritualStage === "spread") stopOrbit("点击停牌：再次点击增强这张牌");
+  else if (state.ritualStage === "stopped") enhanceCard();
+  else if (state.ritualStage === "highlighted") extractSelection("deck");
   else if (state.ritualStage === "drawn") revealPendingReading("deck");
   else if (state.ritualStage === "revealed") resetRitual();
-}
-
-function performReading(source) {
-  const count = state.spread === "three" ? 3 : 1;
-  const selected = drawCards(count);
-  const reading = buildReading(selected, "", source);
-
-  renderCards(selected);
-  renderInterpretation(reading);
-  els.title.textContent = state.spread === "three" ? "三张牌阵已展开" : "此刻的牌已翻开";
-  document.body.classList.add("reading-visible");
-  saveHistory(selected, reading);
-  state.pendingCards = selected;
-  state.pendingReading = reading;
-  state.ritualStage = "revealed";
-  markStageChange();
-  els.deckZone.className = "deck-zone drawn revealed";
-  els.deckHint.textContent = "点击立即抽牌，开始下一轮";
 }
 
 function saveHistory(cards, reading) {
   state.history.unshift({
     id: crypto.randomUUID(),
-    time: new Date().toLocaleString("zh-CN", { hour12: false }),
-    question: "即时抽牌",
+    time: state.drawnAt || new Date().toLocaleString("zh-CN", { hour12: false }),
+    question: state.question || "此刻我需要看见什么讯息？",
     cards,
     text: reading.map((item) => item.text).join("\n")
   });
   state.history = state.history.slice(0, 8);
-  localStorage.setItem("tarotHistory", JSON.stringify(state.history));
+  localStorage.setItem("clowTarotHistory", JSON.stringify(state.history));
   renderHistory();
 }
 
@@ -663,7 +574,8 @@ function drawCards(count) {
 
 function createTableau() {
   const pool = [...deck];
-  return Array.from({ length: 7 }, (_, index) => {
+  const orbitCount = Math.min(35, pool.length);
+  return Array.from({ length: orbitCount }, (_, index) => {
     const randomIndex = Math.floor(Math.random() * pool.length);
     const card = pool.splice(randomIndex, 1)[0];
     return {
@@ -675,79 +587,119 @@ function createTableau() {
 }
 
 function cardsFromSelection() {
-  if (state.spread === "three") {
-    return state.selectedIndices.map((index, roleIndex) => ({
-      ...state.tableauCards[index],
-      role: roles.three[roleIndex]
-    }));
-  }
   return [{
     ...state.tableauCards[state.selectedIndex],
     role: roles.single[0]
   }];
 }
 
-function buildReading(cards, question, source) {
+function buildReading(cards, question, source, drawnAt = new Date().toLocaleString("zh-CN", { hour12: false })) {
   const details = cards.map((card) => {
-    const meaning = card.reversed ? card.reversed : card.upright;
+    const meaning = card.reversed ? card.reversedMeaning : card.upright;
     const orientation = card.reversed ? "逆位" : "正位";
     return {
       title: card.role ? `${card.role}：${card.symbol} · ${card.name} ${orientation}` : `${card.symbol} · ${card.name} ${orientation}`,
-      text: card.role ? `「${card.name}」以${orientation}的姿态出现在${card.role}位置。${meaning}\n\n💡 ${card.advice}` : `「${card.name}」以${orientation}的姿态出现。${meaning}\n\n💡 ${card.advice}`
+      text: card.role ? `「${card.name}」以${orientation}的姿态出现在${card.role}位置。${meaning}` : `「${card.name}」以${orientation}的姿态出现。${meaning}`
     };
   });
 
-  let synthesis;
-  if (cards.length === 1) {
-    const card = cards[0];
-    const orient = card.reversed ? "逆位" : "正位";
-    synthesis = `你抽到的这张「${card.name}」以${orient}出现，是你此刻最需要听见的声音。它不是一个简单的"好"或"坏"的判决，而是一面镜子，映照出你当下最核心的课题：\n\n${card.reversed ? "逆位提示你注意" : "正位鼓励你把握"}这个方向上的能量——${card.advice.replace("。", "")}。`;
-  } else {
-    const past = cards[0];
-    const present = cards[1];
-    const future = cards[2];
-    const pastOrient = past.reversed ? "逆位" : "正位";
-    const presentOrient = present.reversed ? "逆位" : "正位";
-    const futureOrient = future.reversed ? "逆位" : "正位";
-
-    synthesis = `这三张牌构成了一条从"曾经历过的"到"正在经历的"再到"可以成为的"完整路径——`;
-
-    if (past.reversed && present.reversed) {
-      synthesis += `过去的「${past.name}」(${pastOrient})和现在的「${present.name}」(${presentOrient})都处于逆行状态，说明一个旧有模式正在被反复拷问。这不是惩罚，而是一再出现直到你真正正视它为止的功课。`;
-    } else if (past.reversed) {
-      synthesis += `过去「${past.name}」(${pastOrient})的课题尚未完全消化，但现在的「${present.name}」(${presentOrient})已经站在了新的起点上。旧伤为现在的清醒提供了必不可少的角度。`;
-    } else if (present.reversed) {
-      synthesis += `过去「${past.name}」(${pastOrient})积累了稳定的基础，但现在的「${present.name}」(${presentOrient})显示你正处在一个需要暂停校准的节点。`;
-    } else {
-      synthesis += `过去「${past.name}」(${pastOrient})铺下的轨道，让现在的「${present.name}」(${presentOrient})得以稳定运行。两股能量一脉相承，正在把你推向一个关键的转折。`;
-    }
-
-    synthesis += `\n\n建议位给出的「${future.name}」(${futureOrient})指明了接下来最有效率的行动方向：${future.advice}`;
-
-    if (future.reversed) {
-      synthesis += `逆位的建议不是"不要做"，而是"换一种方式做"——阻力本身会告诉你正确的路径在哪。`;
-    }
-  }
+  const card = cards[0];
+  const orient = card.reversed ? "逆位" : "正位";
+  const synthesis = `你抽到的这张「${card.name}」以${orient}出现，是此刻最靠近你的库洛牌讯息。它不是一个简单的"好"或"坏"的判决，而像收牌前那一瞬间的直觉：先看见能量的形状，再决定怎么回应。\n\n${card.reversed ? "逆位提示这张牌的力量可能被压住、过量或偏移" : "正位提示这张牌的基础力量正在较直接地显现"}。`;
 
   const sourceLine = source === "gesture"
-    ? "这次抽牌由手势触发，带着强烈的即时性能量——你的身体比头脑更早知道答案。"
-    : "这次抽牌由你主动确认，适合拿来做清醒的自我校准——意识参与的选择总是更有分量。";
+    ? "这次抽牌由手势触发，像一次轻轻挥下的魔杖：身体比头脑更早碰到了答案。"
+    : "这次抽牌由你主动确认，适合拿来做清醒的自我校准：意识参与的选择总是更有分量。";
 
   return [
-    { title: "📖 触发方式", text: sourceLine },
+    { title: "问题", text: question || "此刻我需要看见什么讯息？" },
+    { title: "抽卡时间", text: drawnAt },
+    { title: "触发方式", text: sourceLine },
     ...details,
-    { title: "🔮 综合解读", text: synthesis }
+    { title: "综合解读", text: synthesis }
   ];
 }
 
+function getDeepSeekApiKey() {
+  return (window.CLOWTAROT_DEEPSEEK_API_KEY
+    || localStorage.getItem("clowTarotDeepSeekApiKey")
+    || "").trim();
+}
+
+async function requestDeepSeekReading(cards, question, source, drawnAt) {
+  const apiKey = getDeepSeekApiKey();
+  if (!apiKey) throw new Error("Missing DeepSeek API key");
+
+  const card = cards[0];
+  const orientation = card.reversed ? "逆位" : "正位";
+  const meaning = card.reversed ? card.reversedMeaning : card.upright;
+  const sourceLabel = source === "gesture" ? "手势抽卡" : "点击抽卡";
+  const prompt = [
+    "你是一个温柔、清醒、固定格式输出的库洛牌解读助手。",
+    "请严格按以下固定模板输出中文，不要添加模板外的标题，不要使用 Markdown 列表符号：",
+    "【问题回声】用 1-2 句复述提问者真正关心的焦点。",
+    "【牌面讯息】结合库洛牌牌名、英文牌名与牌面基础含义解释当前能量。",
+    "【方位提示】明确说明正位或逆位如何改变这张牌的表达。",
+    "【时间印记】结合抽卡时间给出一句当下时机感，但不要编造星座、节气或现实事件。",
+    "【综合解读】给出 4-5 句完整判断，避免绝对化预言，注意情绪陪伴。",
+    "【行动提示】给出 2 条具体、可执行、温柔但不空泛的建议。",
+    "",
+    `问题：${question || "此刻我需要看见什么讯息？"}`,
+    `抽卡方式：${sourceLabel}`,
+    `抽卡时间：${drawnAt}`,
+    `卡牌：${card.name} / ${card.symbol}`,
+    `正逆位：${orientation}`,
+    `牌面基础含义：${card.baseMeaning}`,
+    `当前牌位表达：${meaning}`
+  ].join("\n");
+
+  const response = await fetch(deepSeekConfig.endpoint, {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${apiKey}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      model: deepSeekConfig.model,
+      temperature: deepSeekConfig.temperature,
+      max_tokens: deepSeekConfig.maxTokens,
+      messages: [
+        { role: "system", content: "你只输出用户要求的固定中文解读模板。" },
+        { role: "user", content: prompt }
+      ]
+    })
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`DeepSeek request failed: ${response.status} ${errorText}`);
+  }
+
+  const data = await response.json();
+  return data.choices?.[0]?.message?.content?.trim() || "";
+}
+
+function textToReading(text) {
+  const chunks = text
+    .split(/(?=【[^】]+】)/g)
+    .map((chunk) => chunk.trim())
+    .filter(Boolean);
+
+  if (!chunks.length) return [{ title: "DeepSeek 解读", text }];
+
+  return chunks.map((chunk) => {
+    const match = chunk.match(/^【([^】]+)】\s*([\s\S]*)$/);
+    return match
+      ? { title: match[1].trim(), text: match[2].trim() }
+      : { title: "DeepSeek 解读", text: chunk };
+  });
+}
+
 function renderCards(cards) {
-  const isSingle = cards.length === 1;
-  els.drawnStage.classList.toggle("single-card", isSingle);
   els.drawnStage.innerHTML = cards
     .map(
       (card) => `
         <article class="tarot-card ${card.reversed ? "reversed" : ""}">
-          ${!isSingle ? `<div class="card-role">${card.role}</div>` : ""}
           <div class="card-image-wrap">
             <img class="card-image" src="${card.image}" alt="${card.name}" />
           </div>
@@ -764,12 +716,12 @@ function renderCards(cards) {
 function markStageChange() {
   state.lastStageAt = Date.now();
   state.lastGestureAt = Date.now();
-  state.pointerTrail = [];
   state.waveStart = null;
   state.prevFingertipsY = null;
   state.stableOpenFrames = 0;
   state.stableFistFrames = 0;
   state.openSeenAt = 0;
+  state._enhancedLift = 0;
   lastHighlightedIndex = -1;
   lastPointerIndex = -1;
 }
@@ -783,18 +735,212 @@ function renderTableau() {
     button.dataset.index = String(index);
     button.style.setProperty("--i", index);
     button.innerHTML = `
+      <span class="gesture-card-face" style="background-image: url('${card.image}')"></span>
       <span class="gesture-card-back"></span>
       <span class="card-pointer"></span>
     `;
-    button.addEventListener("pointerenter", () => highlightCard(index));
-    button.addEventListener("focus", () => highlightCard(index));
+    button.addEventListener("pointerenter", () => {
+      if (state.ritualStage === "spread") highlightCard(index);
+    });
+    button.addEventListener("focus", () => {
+      if (state.ritualStage === "spread") highlightCard(index);
+    });
     button.addEventListener("click", (event) => {
       event.stopPropagation();
-      updateSelectionByIndex(index);
-      if (state.ritualStage === "spread") extractSelection("deck");
+      if (state.ritualStage === "spread") {
+        state.selectedIndex = index;
+        stopOrbit("点击停牌：再次点击增强这张牌");
+      } else if (state.ritualStage === "stopped" && index === state.selectedIndex) {
+        enhanceCard();
+      } else if (state.ritualStage === "highlighted" && index === state.selectedIndex) {
+        extractSelection("deck");
+      }
     });
     els.tableau.appendChild(button);
   });
+  state.orbitCards = Array.from(els.tableau.querySelectorAll(".gesture-card"));
+  updateOrbitCards();
+}
+
+function startOrbit() {
+  stopOrbitAnimation();
+  measureOrbit();
+  state.orbitStopped = false;
+  state.orbitLastTick = performance.now();
+  state.reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  updateOrbitCards();
+  const tick = (time) => {
+    const delta = Math.min(50, time - state.orbitLastTick);
+    state.orbitLastTick = time;
+    if (state.ritualStage === "spread" && !state.orbitStopped) {
+      state.orbitOffset += delta * 0.0048;
+      updateOrbitCards();
+      state.orbitFrame = requestAnimationFrame(tick);
+    }
+  };
+  state.orbitFrame = requestAnimationFrame(tick);
+}
+
+function stopOrbit(message = "牌环已停下：再次点击抽出这张牌") {
+  state.orbitStopped = true;
+  stopOrbitAnimation();
+  measureOrbit();
+  state.selectedIndex = findFrontCardIndex();
+  state.selectedIndices = [state.selectedIndex];
+  state.ritualStage = "stopped";
+  state.orbitStoppedAt = Date.now();
+  markStageChange();
+  els.deckZone.className = "deck-zone spread stopped";
+  els.deckHint.textContent = state.cameraReady ? getCameraHint() : getFallbackHint();
+  els.status.textContent = message;
+  smoothStopToCard(state.selectedIndex);
+  highlightCard(state.selectedIndex);
+  pulsePortal();
+}
+
+function smoothStopToCard(targetIndex) {
+  const count = Math.max(1, state.tableauCards.length);
+  const rawTarget = normalizeAngle(-(targetIndex / count) * Math.PI * 2);
+  const targetOffset = state.reduceMotion ? rawTarget / 0.18 : rawTarget;
+
+  let delta = targetOffset - state.orbitOffset;
+  while (delta > Math.PI) delta -= 2 * Math.PI;
+  while (delta < -Math.PI) delta += 2 * Math.PI;
+
+  const startOffset = state.orbitOffset;
+  const startTime = performance.now();
+  const duration = 520;
+
+  const decelerate = (time) => {
+    const elapsed = time - startTime;
+    const progress = Math.min(1, elapsed / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    state.orbitOffset = startOffset + delta * eased;
+    updateOrbitCards();
+    if (progress < 1) {
+      state.orbitFrame = requestAnimationFrame(decelerate);
+    }
+  };
+  state.orbitFrame = requestAnimationFrame(decelerate);
+}
+
+function enhanceCard(message = "牌已增强：再次点击抽出这张牌") {
+  state.ritualStage = "highlighted";
+  markStageChange();
+  els.deckZone.className = "deck-zone spread stopped highlighted";
+  els.deckHint.textContent = state.cameraReady ? getCameraHint() : getFallbackHint();
+  els.status.textContent = message;
+  updateOrbitCards();
+  pulsePortal();
+  animateEnhancedLift();
+}
+
+function animateEnhancedLift() {
+  const target = -24;
+  const start = state._enhancedLift;
+  const startTime = performance.now();
+  const duration = 700;
+
+  const tick = (time) => {
+    const elapsed = time - startTime;
+    const progress = Math.min(1, elapsed / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    state._enhancedLift = start + (target - start) * eased;
+    updateOrbitCards();
+    if (progress < 1) {
+      requestAnimationFrame(tick);
+    }
+  };
+  requestAnimationFrame(tick);
+}
+
+function stopOrbitAnimation() {
+  if (state.orbitFrame) cancelAnimationFrame(state.orbitFrame);
+  state.orbitFrame = null;
+}
+
+function animateChosenCard() {
+  const chosen = els.tableau.querySelector(`[data-index="${state.selectedIndex}"]`);
+  if (!chosen) return;
+  chosen.classList.remove("show-back");
+  chosen.classList.add("chosen");
+}
+
+function measureOrbit() {
+  const rect = els.tableau.getBoundingClientRect();
+  state.orbitRadiusX = Math.min(rect.width * 0.48, 500);
+  state.orbitRadiusY = Math.min(rect.height * 0.2, 92);
+  state.orbitLift = Math.min(rect.height * 0.2, 98);
+}
+
+function updateOrbitCards() {
+  const cards = state.orbitCards;
+  if (!cards.length) return;
+  const count = cards.length;
+  const offset = state.reduceMotion ? state.orbitOffset * 0.18 : state.orbitOffset;
+  cards.forEach((card) => {
+    const index = Number(card.dataset.index);
+    const angle = ((index / count) * Math.PI * 2 + offset) % (Math.PI * 2);
+    const normalized = normalizeAngle(angle);
+    const depth = Math.cos(normalized);
+    const frontAmount = Math.max(0, depth);
+    const rawX = Math.sin(normalized);
+    const exponent = 1.0 - frontAmount * 0.22;
+    const x = Math.sign(rawX) * Math.pow(Math.abs(rawX), exponent);
+    const y = depth;
+    const visualDepth = (depth + 1) / 2;
+    const scale = 0.55 + visualDepth * visualDepth * 0.45;
+    const opacity = 1;
+    const pitch = -2 + frontAmount * 3;
+    const isSelected = index === state.selectedIndex && state.orbitStopped;
+    const isEnhanced = index === state.selectedIndex && state.ritualStage === "highlighted";
+    const baseLift = isSelected ? -state.orbitLift * 0.2 : 0;
+    const enhancedLift = isEnhanced ? state._enhancedLift : 0;
+    const lift = baseLift + enhancedLift;
+    card.style.setProperty("--orbit-x", `${x * state.orbitRadiusX}px`);
+    card.style.setProperty("--orbit-y", `${y * state.orbitRadiusY + lift}px`);
+    card.style.setProperty("--orbit-scale", scale.toFixed(3));
+    card.style.setProperty("--orbit-pitch", `${pitch.toFixed(2)}deg`);
+    const yaw = Math.max(-55, Math.min(55, Math.sin(normalized) * 68));
+    card.style.setProperty("--orbit-yaw", `${yaw.toFixed(2)}deg`);
+    card.style.zIndex = String(isSelected || isEnhanced ? 5000 : Math.round(visualDepth * 1000));
+    card.style.opacity = opacity.toFixed(3);
+    card.classList.toggle("selected", isSelected && !isEnhanced);
+    card.classList.toggle("enhanced", isEnhanced);
+    card.classList.toggle("show-back", depth > 0.12);
+    card.classList.toggle("orbit-back", depth < -0.38);
+  });
+
+  // Position magic circle behind enhanced card
+  const enhancedCard = cards.find((c) => Number(c.dataset.index) === state.selectedIndex && state.ritualStage === "highlighted");
+  if (enhancedCard) {
+    const mc = els.magicCircle;
+    mc.style.setProperty("--orbit-x", enhancedCard.style.getPropertyValue("--orbit-x"));
+    mc.style.setProperty("--orbit-y", enhancedCard.style.getPropertyValue("--orbit-y"));
+    mc.classList.add("visible");
+  } else {
+    els.magicCircle.classList.remove("visible");
+  }
+}
+
+function findFrontCardIndex() {
+  let frontIndex = state.selectedIndex;
+  let bestDistance = Infinity;
+  const count = Math.max(1, state.tableauCards.length);
+  const offset = state.reduceMotion ? state.orbitOffset * 0.18 : state.orbitOffset;
+  for (let index = 0; index < count; index += 1) {
+    const angle = normalizeAngle((index / count) * Math.PI * 2 + offset);
+    const distance = Math.abs(angle);
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      frontIndex = index;
+    }
+  }
+  return frontIndex;
+}
+
+function normalizeAngle(angle) {
+  return Math.atan2(Math.sin(angle), Math.cos(angle));
 }
 
 let lastHighlightedIndex = -1;
@@ -859,34 +1005,6 @@ function highlightCard(index) {
   moveSelectionFrame(rect.left + rect.width / 2, rect.top + rect.height / 2, rect.width, rect.height);
 }
 
-function updateSelectionByIndex(index) {
-  state.selectedIndex = Math.max(0, Math.min(state.tableauCards.length - 1, index));
-
-  if (state.spread === "three") {
-    const pos = state.selectedIndices.indexOf(index);
-    if (pos >= 0) {
-      state.selectedIndices.splice(pos, 1);
-    } else if (state.selectedIndices.length < 3) {
-      state.selectedIndices.push(index);
-    }
-    els.tableau.querySelectorAll(".gesture-card").forEach((card) => {
-      const i = Number(card.dataset.index);
-      card.classList.toggle("selected", state.selectedIndices.includes(i));
-      card.classList.remove("hovered");
-    });
-  } else {
-    state.selectedIndices = [index];
-    els.tableau.querySelectorAll(".gesture-card").forEach((card) => {
-      card.classList.toggle("selected", Number(card.dataset.index) === state.selectedIndex);
-    });
-  }
-
-  const selected = els.tableau.querySelector(`[data-index="${state.selectedIndex}"]`);
-  if (!selected) return;
-  const rect = selected.getBoundingClientRect();
-  moveSelectionFrame(rect.left + rect.width / 2, rect.top + rect.height / 2, rect.width, rect.height);
-}
-
 function moveSelectionFrame(centerX, centerY, width = 90, height = 132) {
   const rect = els.tableau.getBoundingClientRect();
   els.selection.style.opacity = "1";
@@ -903,10 +1021,19 @@ function renderInterpretation(reading) {
   els.interpretation.innerHTML = reading
     .map(
       (item) => `
-        <p><strong>${item.title}</strong></p><p class="reading-text">${item.text}</p>
+        <p><strong>${escapeHTML(item.title)}</strong></p><p class="reading-text">${escapeHTML(item.text)}</p>
       `
     )
     .join("");
+}
+
+function escapeHTML(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
 }
 
 function drawHandOverlay(results) {
@@ -993,10 +1120,67 @@ function restoreHistory(id) {
   renderCards(item.cards);
   els.interpretation.innerHTML = item.text
     .split("\n")
-    .map((line) => `<p>${line}</p>`)
+    .map((line) => `<p>${escapeHTML(line)}</p>`)
     .join("");
   els.title.textContent = "已载入历史解读";
   document.body.classList.add("reading-visible");
+}
+
+async function saveMarkdownRecord(question, reading) {
+  const fileName = `clowtarot-${formatFileTimestamp(new Date())}.md`;
+  const markdown = [
+    "# ClowTarot 占卜记录",
+    "",
+    "## 提问",
+    "",
+    question || "此刻我需要看见什么讯息？",
+    "",
+    "## 解析",
+    "",
+    readingToMarkdown(reading)
+  ].join("\n");
+
+  if (window.clowTarotRecords?.saveMarkdownRecord) {
+    try {
+      await window.clowTarotRecords.saveMarkdownRecord({ fileName, markdown });
+      return;
+    } catch (error) {
+      console.warn("Failed to save markdown record in app, falling back to download.", error);
+    }
+  }
+
+  downloadMarkdownRecord(fileName, markdown);
+}
+
+function downloadMarkdownRecord(fileName, markdown) {
+  const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function readingToMarkdown(reading) {
+  return reading
+    .map((item) => `### ${item.title}\n\n${item.text}`)
+    .join("\n\n");
+}
+
+function formatFileTimestamp(date) {
+  const pad = (value) => String(value).padStart(2, "0");
+  return [
+    date.getFullYear(),
+    pad(date.getMonth() + 1),
+    pad(date.getDate())
+  ].join("") + "-" + [
+    pad(date.getHours()),
+    pad(date.getMinutes()),
+    pad(date.getSeconds())
+  ].join("");
 }
 
 async function copyReading() {
@@ -1007,10 +1191,4 @@ async function copyReading() {
   window.setTimeout(() => {
     els.copy.innerHTML = `<span aria-hidden="true">⧉</span>`;
   }, 900);
-}
-
-function clearHistory() {
-  state.history = [];
-  localStorage.removeItem("tarotHistory");
-  renderHistory();
 }

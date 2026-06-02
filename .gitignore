@@ -1,2 +1,7 @@
 .wrangler/
 .DS_Store
+node_modules/
+dist/
+.npm-cache/
+assets/icon.iconset/
+config.js

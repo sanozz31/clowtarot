@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#121212" />
-    <title>TarotWave</title>
+    <title>ClowTarot</title>
     <link rel="icon" type="image/png" href="./assets/icon.png" />
     <link rel="stylesheet" href="./styles.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,14 +15,10 @@
     <main class="app-shell">
       <section class="oracle-stage" aria-label="手势抽牌区域">
         <header class="topbar">
-          <img class="brand-logo" src="./assets/logo.png" alt="TarotWave｜挥手塔罗" />
+          <img class="brand-logo" src="./assets/logo.png" alt="ClowTarot｜挥手库洛牌" />
         </header>
 
         <div class="action-panel">
-          <div class="segmented" role="radiogroup" aria-label="牌阵">
-            <button class="segment active" type="button" data-spread="single" aria-pressed="true">单张</button>
-            <button class="segment" type="button" data-spread="three" aria-pressed="false">三张</button>
-          </div>
           <button class="primary-button draw-button" id="drawButton" type="button" aria-label="立即抽牌"></button>
         </div>
 
@@ -42,20 +38,30 @@
             </div>
           </section>
 
-          <section class="deck-zone" id="deckZone" aria-label="塔罗牌堆俯视区">
+          <section class="deck-zone" id="deckZone" aria-label="库洛牌堆俯视区">
             <div class="deck" id="deck" role="button" tabindex="0" aria-label="手势牌堆">
               <div class="deck-card card-a"></div>
               <div class="deck-card card-b"></div>
               <div class="deck-card card-c"></div>
             </div>
-            <div class="tableau" id="tableau" aria-label="摊开的塔罗牌">
+            <div class="tableau" id="tableau" aria-label="摊开的库洛牌">
+              <div class="magic-circle" id="magicCircle"></div>
               <div class="selection-frame" id="selectionFrame"></div>
             </div>
-            <div class="drawn-cards-stage" id="drawnCardsStage" aria-label="抽出的塔罗牌"></div>
-            <p class="deck-hint" id="deckHint">五指张开切换俯视，右滑摊牌，手掌左右挥动框选</p>
+            <div class="drawn-cards-stage" id="drawnCardsStage" aria-label="抽出的库洛牌"></div>
+            <p class="deck-hint" id="deckHint">点击立即抽牌或五指张开，启动牌环</p>
           </section>
         </div>
       </section>
+
+      <aside class="card-bubble" id="cardBubble" aria-label="提问气泡">
+        <form class="question-form" id="questionForm">
+          <label class="question-label" for="questionInput">请写下此刻想问的问题</label>
+          <textarea id="questionInput" maxlength="240" placeholder="例如：我该如何看待现在这段关系？"></textarea>
+          <button class="question-submit" type="submit">封印问题</button>
+        </form>
+        <div class="bubble-inner" id="bubbleText"></div>
+      </aside>
 
       <aside class="reading-panel" aria-label="解读结果">
         <div class="reading-header">
@@ -70,9 +76,22 @@
         <div class="interpretation" id="interpretation"></div>
       </aside>
     </main>
-    <footer class="site-footer">由@sanozz31制作，功能仍在开发中，若有问题请联系sanozz@163.com</footer>
+    <div class="api-modal" id="apiModal" aria-hidden="true">
+      <form class="api-dialog" id="apiForm" aria-label="DeepSeek API 配置">
+        <h2>输入 API Key</h2>
+        <p class="api-copy">首次进入弹出，填写后会保存在本地。</p>
+        <label class="api-label" for="apiKeyInput">DeepSeek API Key</label>
+        <input id="apiKeyInput" type="password" autocomplete="off" placeholder="sk-..." />
+        <div class="api-actions">
+          <button class="api-save" type="submit">保存并开始</button>
+          <button class="api-skip" id="apiSkip" type="button">暂不填写</button>
+        </div>
+      </form>
+    </div>
+    <footer class="site-footer">功能仍在开发中，若有问题请联系sanozz@163.com</footer>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+    <script src="./config.js"></script>
     <script src="./app.js"></script>
   </body>
 </html>
