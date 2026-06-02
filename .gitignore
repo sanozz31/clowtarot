@@ -5,3 +5,5 @@ dist/
 .npm-cache/
 assets/icon.iconset/
 config.js
+package.json
+package-lock.json
