@@ -78,9 +78,6 @@ const roles = {
 const state = {
   spread: "single",
   ritualStage: "idle",
-  hands: null,
-  cameraController: null,
-  cameraReady: false,
   tableauCards: [],
   selectedIndex: 0,
   selectedIndices: [],
@@ -100,27 +97,13 @@ const state = {
   orbitStopped: false,
   orbitStoppedAt: 0,
   orbitCards: [],
-  smoothedPalm: null,
-  waveStart: null,
-  prevFingertipsY: null,
-  stableOpenFrames: 0,
-  stableFistFrames: 0,
-  openSeenAt: 0,
-  fistSeenAt: 0,
-  lastStageAt: 0,
-  lastGestureAt: 0,
   _enhancedLift: 0,
+  _waveSetup: false,
   history: JSON.parse(localStorage.getItem("clowTarotHistory") || "[]")
 };
 
 const els = {
   draw: document.querySelector("#drawButton"),
-  camera: document.querySelector("#cameraButton"),
-  video: document.querySelector("#cameraVideo"),
-  canvas: document.querySelector("#handCanvas"),
-  meter: document.querySelector("#motionMeter"),
-  status: document.querySelector("#gestureStatus"),
-  portal: document.querySelector(".portal-ring"),
   deck: document.querySelector("#deck"),
   deckZone: document.querySelector("#deckZone"),
   tableau: document.querySelector("#tableau"),
@@ -138,20 +121,28 @@ const els = {
   apiForm: document.querySelector("#apiForm"),
   apiKeyInput: document.querySelector("#apiKeyInput"),
   apiSkip: document.querySelector("#apiSkip"),
+  sealBtn: document.querySelector("#sealButton"),
+  closeReading: document.querySelector("#closeReadingButton"),
 };
 
 els.draw.addEventListener("click", () => {
   if (state.ritualStage === "revealed") resetRitual();
-  else advanceFallbackRitual();
+  else advanceRitual();
 });
-els.deck.addEventListener("click", advanceFallbackRitual);
+els.sealBtn.addEventListener("click", () => {
+  sealQuestion();
+  els.deckHint.textContent = getHint();
+});
+els.closeReading.addEventListener("click", () => {
+  document.body.classList.remove("reading-visible");
+});
+els.deck.addEventListener("click", advanceRitual);
 els.deck.addEventListener("keydown", (event) => {
   if (event.key === "Enter" || event.key === " ") {
     event.preventDefault();
-    advanceFallbackRitual();
+    advanceRitual();
   }
 });
-els.camera.addEventListener("click", toggleCamera);
 els.copy.addEventListener("click", copyReading);
 els.questionForm.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -167,223 +158,23 @@ els.tableau.addEventListener("click", () => {
   if (state.ritualStage === "spread") stopOrbit("点击停牌：再次点击增强这张牌");
 });
 els.drawnStage.addEventListener("click", () => {
-  if (state.ritualStage === "drawn") revealPendingReading("card");
+  if (state.ritualStage === "drawn" || state.ritualStage === "revealed") {
+    document.body.classList.add("reading-visible");
+    els.draw.parentElement.style.opacity = "1";
+    els.draw.parentElement.style.pointerEvents = "auto";
+    if (state.ritualStage === "drawn") revealPendingReading();
+  }
 });
 
 resetRitual();
 initDeepSeekModal();
 
-async function toggleCamera() {
-  if (state.cameraController) {
-    stopCamera();
-    return;
+function getHint() {
+  if (document.body.classList.contains("question-visible")) {
+    return "请写下此刻的问题";
   }
-
-  if (!window.Hands || !window.Camera) {
-    els.status.textContent = "手势识别库还没加载完成，请稍后再试";
-    return;
-  }
-
-  try {
-    state.hands = new Hands({
-      locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
-    });
-    state.hands.setOptions({
-      maxNumHands: 1,
-      modelComplexity: 1,
-      minDetectionConfidence: 0.72,
-      minTrackingConfidence: 0.7
-    });
-    state.hands.onResults(handleHandResults);
-
-    state.cameraController = new Camera(els.video, {
-      onFrame: async () => {
-        await state.hands.send({ image: els.video });
-      },
-      width: 960,
-      height: 720
-    });
-
-    await state.cameraController.start();
-    state.cameraReady = true;
-    els.camera.textContent = "关闭手势";
-    els.status.textContent = "伸出五指，牌堆会切换到俯视视角";
-    els.deckHint.textContent = getCameraHint();
-  } catch (error) {
-    els.status.textContent = "摄像头或识别库不可用，请用牌堆点击兜底操作";
-    state.cameraReady = false;
-  }
-}
-
-function stopCamera() {
-  if (state.cameraController) state.cameraController.stop();
-  if (els.video.srcObject) {
-    els.video.srcObject.getTracks().forEach((track) => track.stop());
-  }
-  state.cameraController = null;
-  state.hands = null;
-  state.cameraReady = false;
-  els.camera.textContent = "开启手势";
-  els.status.textContent = "开启手势后，先伸出五指";
-  els.deckHint.textContent = getFallbackHint();
-  els.meter.style.width = "0%";
-  clearHandCanvas();
-}
-
-function handleHandResults(results) {
-  drawHandOverlay(results);
-  const hand = results.multiHandLandmarks?.[0];
-  if (!hand) {
-    els.meter.style.width = "0%";
-    state.stableOpenFrames = 0;
-    state.stableFistFrames = 0;
-    state.waveStart = null;
-    state.prevFingertipsY = null;
-    state.smoothedPalm = null;
-    return;
-  }
-
-  const gesture = inferGesture(hand);
-  els.meter.style.width = `${Math.min(100, gesture.extendedCount * 20)}%`;
-  processGesture(gesture);
-}
-
-function inferGesture(points) {
-  const now = Date.now();
-  const rawPalm = mirrorPoint(points[9]);
-  const palm = smoothPalm(rawPalm);
-  const handScale = Math.max(distance(points[0], points[9]), 0.08);
-  const fingers = [
-    isFingerExtended(points, 8, 6, handScale),
-    isFingerExtended(points, 12, 10, handScale),
-    isFingerExtended(points, 16, 14, handScale),
-    isFingerExtended(points, 20, 18, handScale)
-  ];
-  const thumbOpen = distance(points[4], points[17]) > distance(points[2], points[17]) + handScale * 0.18;
-  const extendedCount = fingers.filter(Boolean).length + (thumbOpen ? 1 : 0);
-  const isOpen = extendedCount >= 4;
-  const isFist = extendedCount <= 1;
-
-  state.stableOpenFrames = isOpen ? state.stableOpenFrames + 1 : 0;
-  state.stableFistFrames = isFist ? state.stableFistFrames + 1 : 0;
-
-  // Fingertip-based wave-down: average Y of index/middle/ring/pinky tips
-  const fingertipsY = (points[8].y + points[12].y + points[16].y + points[20].y) / 4;
-  const fingertipsVelocityY = state.prevFingertipsY != null ? (fingertipsY - state.prevFingertipsY) : 0;
-  state.prevFingertipsY = fingertipsY;
-
-  // Wave-down: capture start when fingertips accelerate downward
-  if (fingertipsVelocityY > 0.0008 && !state.waveStart) {
-    state.waveStart = { time: now, y: fingertipsY };
-  }
-  // Reset if fingertips move back up or time out
-  if (state.waveStart && (fingertipsVelocityY < -0.00015 || now - state.waveStart.time > 760)) {
-    state.waveStart = null;
-  }
-
-  let waveDown = false;
-  if (state.waveStart) {
-    const waveDy = fingertipsY - state.waveStart.y;
-    const waveElapsed = now - state.waveStart.time;
-    waveDown = waveDy > 0.5 && waveElapsed > 120 && waveElapsed < 760;
-  }
-
-  return {
-    palm,
-    extendedCount,
-    isOpen,
-    isStableOpen: state.stableOpenFrames >= 5,
-    isFist,
-    isStableFist: state.stableFistFrames >= 4,
-    waveDown
-  };
-}
-
-function smoothPalm(point) {
-  if (!state.smoothedPalm) {
-    state.smoothedPalm = point;
-    return point;
-  }
-  const alpha = 0.42;
-  state.smoothedPalm = {
-    x: state.smoothedPalm.x * (1 - alpha) + point.x * alpha,
-    y: state.smoothedPalm.y * (1 - alpha) + point.y * alpha
-  };
-  return state.smoothedPalm;
-}
-
-function isFingerExtended(points, tip, pip, handScale) {
-  return points[pip].y - points[tip].y > handScale * 0.28;
-}
-
-function distance(a, b) {
-  return Math.hypot(a.x - b.x, a.y - b.y, (a.z || 0) - (b.z || 0));
-}
-
-function mirrorPoint(point) {
-  return {
-    x: 1 - point.x,
-    y: point.y
-  };
-}
-
-function processGesture(gesture) {
-  const now = Date.now();
-  if (now - state.lastStageAt < 760 || now - state.lastGestureAt < 500) return;
-
-  if (state.ritualStage === "idle" && gesture.isStableOpen) {
-    if (!state.openSeenAt) state.openSeenAt = now;
-    if (now - state.openSeenAt > 220) spreadTableau("五指张开：库洛牌环开始旋转");
-    return;
-  }
-  if (!gesture.isOpen) state.openSeenAt = 0;
-
-  if (state.ritualStage === "spread") {
-    if (gesture.isStableFist) {
-      if (!state.fistSeenAt) state.fistSeenAt = now;
-      if (now - state.fistSeenAt > 180) stopOrbit("握拳停牌：张开手掌增强这张牌");
-    } else if (!gesture.isFist) {
-      state.fistSeenAt = 0;
-    }
-    return;
-  }
-
-  if (state.ritualStage === "stopped" && gesture.isStableOpen) {
-    if (!state.openSeenAt) state.openSeenAt = now;
-    if (now - state.openSeenAt > 180) enhanceCard("张开手掌：卡牌增强，手掌下按抽出");
-    return;
-  }
-
-  if (state.ritualStage === "highlighted" && gesture.isStableFist) {
-    if (!state.fistSeenAt) state.fistSeenAt = now;
-    if (now - state.fistSeenAt > 180) extractSelection("gesture");
-    return;
-  }
-  if (!gesture.isFist && state.ritualStage === "highlighted") state.fistSeenAt = 0;
-
-  if (state.ritualStage === "drawn" && gesture.isStableOpen) {
-    if (!state.openSeenAt) state.openSeenAt = now;
-    if (now - state.openSeenAt > 180) revealPendingReading("gesture");
-    return;
-  }
-  if (!gesture.isOpen && state.ritualStage === "drawn") state.openSeenAt = 0;
-}
-
-function getCameraHint() {
   const hints = {
-    idle: "五指张开，启动库洛牌环",
-    spread: "握拳选择库洛牌",
-    stopped: "张开手掌，抽出库洛牌",
-    highlighted: "握拳，封印解除！",
-    drawn: "张开手掌，牌意显现",
-    revealed: "点击立即占卜，开始下一轮"
-  };
-  return hints[state.ritualStage] || hints.idle;
-}
-
-function getFallbackHint() {
-  const hints = {
-    idle: "点击立即占卜或开启手势，启动库洛牌环",
+    idle: "点击启动牌环",
     spread: "点击牌环，选择库洛牌",
     stopped: "点击抽出这张库洛牌",
     highlighted: "点击库洛牌，封印解除！",
@@ -407,22 +198,82 @@ function resetRitual() {
   state.isReadingLoading = false;
   state.tableauCards = createTableau();
   state.orbitStopped = false;
-  state.smoothedPalm = null;
-  state.stableOpenFrames = 0;
-  state.stableFistFrames = 0;
-  state.openSeenAt = 0;
-  state.fistSeenAt = 0;
-  state.lastStageAt = Date.now();
+  state._enhancedLift = 0;
   els.deckZone.className = "deck-zone idle";
-  els.deckHint.textContent = state.cameraReady ? getCameraHint() : getFallbackHint();
+  populateIdleDeck();
+  els.deckHint.textContent = getHint();
   els.drawnStage.innerHTML = "";
   if (els.bubbleText) els.bubbleText.textContent = "";
   if (els.questionInput) els.questionInput.value = "";
   document.body.classList.remove("reading-visible", "question-fading");
   document.body.classList.add("question-visible");
-  renderTableau();
+  els.draw.parentElement.style.opacity = "";
+  els.draw.parentElement.style.pointerEvents = "";
+  // idle 态清空 tableau，不渲染牌环
+  els.tableau.querySelectorAll(".gesture-card").forEach((node) => node.remove());
+  els.magicCircle.classList.remove("visible");
   stopOrbitAnimation();
   hideSelection();
+}
+
+function populateIdleDeck() {
+  els.deck.innerHTML = "";
+  const count = 18;
+  const center = (count - 1) / 2; // 8.5
+  const maxArc = 14;   // 最大下沉 px
+  const maxTilt = 5.5;  // 最外侧偏转 deg
+  for (let i = 0; i < count; i++) {
+    const card = document.createElement("div");
+    card.className = "deck-card";
+    // 弧形：中间高两边低
+    const distAbs = Math.abs(i - center) / center;
+    const arcY = distAbs * distAbs * maxArc;
+    // 旋转：左侧左偏、右侧右偏、中间正
+    const signedDist = (i - center) / center;
+    const tilt = signedDist * maxTilt;
+    card.style.setProperty("--arc-y", arcY.toFixed(1) + "px");
+    card.style.setProperty("--arc-rotate", tilt.toFixed(2) + "deg");
+    card.style.setProperty("--wave-scale", "1");
+    els.deck.appendChild(card);
+  }
+  setupDeckWave();
+}
+
+function setupDeckWave() {
+  if (state._waveSetup) return;
+  state._waveSetup = true;
+  const influence = 100;
+  const maxScale = 0.26;
+
+  function updateWave(clientX) {
+    const cards = els.deck.querySelectorAll(".deck-card");
+    if (!cards.length) return;
+    const deckRect = els.deck.getBoundingClientRect();
+    const mouseX = clientX - deckRect.left;
+    cards.forEach((card) => {
+      const cr = card.getBoundingClientRect();
+      const cx = cr.left + cr.width / 2 - deckRect.left;
+      const dist = Math.abs(mouseX - cx);
+      if (dist < influence) {
+        const t = dist / influence;
+        const s = 1 + maxScale * Math.cos(t * Math.PI / 2);
+        card.style.setProperty("--wave-scale", s.toFixed(3));
+      } else {
+        card.style.setProperty("--wave-scale", "1");
+      }
+    });
+  }
+
+  function resetWave() {
+    els.deck.querySelectorAll(".deck-card").forEach((c) => c.style.setProperty("--wave-scale", "1"));
+  }
+
+  els.deck.addEventListener("mousemove", (e) => updateWave(e.clientX));
+  els.deck.addEventListener("mouseleave", resetWave);
+  els.deck.addEventListener("touchmove", (e) => {
+    if (e.touches.length) updateWave(e.touches[0].clientX);
+  }, { passive: true });
+  els.deck.addEventListener("touchend", resetWave);
 }
 
 function initDeepSeekModal() {
@@ -460,24 +311,29 @@ function sealQuestion() {
     state.questionFadeTimer = null;
   }, 1000);
   renderQuestionBubble();
+  els.deckHint.textContent = getHint();
   return state.question;
 }
 
-function spreadTableau(message) {
+function spreadTableau() {
   sealQuestion();
   state.ritualStage = "spread";
   state.selectedIndices = [];
   state.orbitStopped = false;
   markStageChange();
   els.deckZone.className = "deck-zone spread";
-  els.deckHint.textContent = state.cameraReady ? getCameraHint() : getFallbackHint();
-  els.status.textContent = message;
-  renderTableau();
-  startOrbit();
-  pulsePortal();
+  els.deckHint.textContent = getHint();
+  // 隐藏立即占卜按钮，解读显现时再出现
+  els.draw.parentElement.style.opacity = "0";
+  els.draw.parentElement.style.pointerEvents = "none";
+  // 等横向牌堆 scatter 动画播完（~350ms），再渲染牌环并开始旋转
+  window.setTimeout(() => {
+    renderTableau();
+    startOrbit();
+  }, 360);
 }
 
-function extractSelection(source) {
+function extractSelection() {
   let isOrbitDraw = state.ritualStage === "stopped" || state.ritualStage === "highlighted" || state.orbitStopped;
   if (state.ritualStage === "spread") {
     stopOrbit();
@@ -487,37 +343,34 @@ function extractSelection(source) {
   const cards = cardsFromSelection();
   state.pendingCards = cards;
   state.drawnAt = new Date().toLocaleString("zh-CN", { hour12: false });
-  state.pendingReading = buildReading(cards, state.question, source, state.drawnAt);
+  state.pendingReading = buildReading(cards, state.question, state.drawnAt);
   state.ritualStage = "drawn";
   markStageChange();
   els.deckZone.className = "deck-zone drawn";
-  els.deckHint.textContent = state.cameraReady ? getCameraHint() : getFallbackHint();
-  els.status.textContent = "库洛牌已抽出：点击卡牌查看牌意";
+  els.deckHint.textContent = getHint();
   animateChosenCard();
   renderCards(cards);
-  els.title.textContent = "牌已抽出，等待解读手势";
+  els.title.textContent = "牌已抽出，点击卡牌查看牌意";
   els.interpretation.innerHTML = `<p>牌已经离开牌环。等它翻到正面后，点击卡牌，牌意会在这里显现。</p>`;
   document.body.classList.remove("reading-visible");
-  pulsePortal();
 }
 
-async function revealPendingReading(source) {
+async function revealPendingReading() {
   if (!state.pendingCards.length || !state.pendingReading || state.isReadingLoading) return;
   state.isReadingLoading = true;
   renderQuestionBubble();
   els.title.textContent = "牌意已显现";
   document.body.classList.add("reading-visible");
   renderInterpretation([{ title: "DeepSeek 解读生成中", text: "库洛牌讯息已经显现，正在把问题、牌面、正逆位与抽卡时间交给 DeepSeek 整理成固定模板。" }]);
-  els.status.textContent = source === "gesture" ? "握拳再张开：牌意解读完成" : "点击兜底：牌意解读完成";
   try {
-    const aiText = await requestDeepSeekReading(state.pendingCards, state.question, source, state.drawnAt);
+    const aiText = await requestDeepSeekReading(state.pendingCards, state.question, state.drawnAt);
     if (aiText) {
       state.pendingReading = textToReading(aiText);
     }
   } catch (error) {
     state.pendingReading = [
       { title: "DeepSeek 暂不可用", text: "未能连接到 DeepSeek 或尚未配置 API Key。本次先使用本地固定模板完成解读。" },
-      ...buildReading(state.pendingCards, state.question, source, state.drawnAt)
+      ...buildReading(state.pendingCards, state.question, state.drawnAt)
     ];
   } finally {
     renderInterpretation(state.pendingReading);
@@ -527,8 +380,7 @@ async function revealPendingReading(source) {
     state.ritualStage = "revealed";
     markStageChange();
     els.deckZone.className = "deck-zone drawn revealed";
-    els.deckHint.textContent = state.cameraReady ? getCameraHint() : getFallbackHint();
-    pulsePortal();
+    els.deckHint.textContent = getHint();
   }
 }
 
@@ -537,12 +389,12 @@ function renderQuestionBubble() {
   els.bubbleText.textContent = state.question || "此刻我需要看见什么讯息？";
 }
 
-function advanceFallbackRitual() {
-  if (state.ritualStage === "idle") spreadTableau("库洛牌环开始旋转");
+function advanceRitual() {
+  if (state.ritualStage === "idle") spreadTableau();
   else if (state.ritualStage === "spread") stopOrbit("点击停牌：再次点击增强这张牌");
   else if (state.ritualStage === "stopped") enhanceCard();
-  else if (state.ritualStage === "highlighted") extractSelection("deck");
-  else if (state.ritualStage === "drawn") revealPendingReading("deck");
+  else if (state.ritualStage === "highlighted") extractSelection();
+  else if (state.ritualStage === "drawn") revealPendingReading();
   else if (state.ritualStage === "revealed") resetRitual();
 }
 
@@ -593,7 +445,7 @@ function cardsFromSelection() {
   }];
 }
 
-function buildReading(cards, question, source, drawnAt = new Date().toLocaleString("zh-CN", { hour12: false })) {
+function buildReading(cards, question, drawnAt = new Date().toLocaleString("zh-CN", { hour12: false })) {
   const details = cards.map((card) => {
     const meaning = card.reversed ? card.reversedMeaning : card.upright;
     const orientation = card.reversed ? "逆位" : "正位";
@@ -607,9 +459,7 @@ function buildReading(cards, question, source, drawnAt = new Date().toLocaleStri
   const orient = card.reversed ? "逆位" : "正位";
   const synthesis = `你抽到的这张「${card.name}」以${orient}出现，是此刻最靠近你的库洛牌讯息。它不是一个简单的"好"或"坏"的判决，而像收牌前那一瞬间的直觉：先看见能量的形状，再决定怎么回应。\n\n${card.reversed ? "逆位提示这张牌的力量可能被压住、过量或偏移" : "正位提示这张牌的基础力量正在较直接地显现"}。`;
 
-  const sourceLine = source === "gesture"
-    ? "这次抽牌由手势触发，像一次轻轻挥下的魔杖：身体比头脑更早碰到了答案。"
-    : "这次抽牌由你主动确认，适合拿来做清醒的自我校准：意识参与的选择总是更有分量。";
+  const sourceLine = "这次抽牌由你主动确认，适合拿来做清醒的自我校准：意识参与的选择总是更有分量。";
 
   return [
     { title: "问题", text: question || "此刻我需要看见什么讯息？" },
@@ -626,14 +476,13 @@ function getDeepSeekApiKey() {
     || "").trim();
 }
 
-async function requestDeepSeekReading(cards, question, source, drawnAt) {
+async function requestDeepSeekReading(cards, question, drawnAt) {
   const apiKey = getDeepSeekApiKey();
   if (!apiKey) throw new Error("Missing DeepSeek API key");
 
   const card = cards[0];
   const orientation = card.reversed ? "逆位" : "正位";
   const meaning = card.reversed ? card.reversedMeaning : card.upright;
-  const sourceLabel = source === "gesture" ? "手势抽卡" : "点击抽卡";
   const prompt = [
     "你是一个温柔、清醒、固定格式输出的库洛牌解读助手。",
     "请严格按以下固定模板输出中文，不要添加模板外的标题，不要使用 Markdown 列表符号：",
@@ -645,7 +494,7 @@ async function requestDeepSeekReading(cards, question, source, drawnAt) {
     "【行动提示】给出 2 条具体、可执行、温柔但不空泛的建议。",
     "",
     `问题：${question || "此刻我需要看见什么讯息？"}`,
-    `抽卡方式：${sourceLabel}`,
+    `抽卡方式：点击抽卡`,
     `抽卡时间：${drawnAt}`,
     `卡牌：${card.name} / ${card.symbol}`,
     `正逆位：${orientation}`,
@@ -714,13 +563,6 @@ function renderCards(cards) {
 }
 
 function markStageChange() {
-  state.lastStageAt = Date.now();
-  state.lastGestureAt = Date.now();
-  state.waveStart = null;
-  state.prevFingertipsY = null;
-  state.stableOpenFrames = 0;
-  state.stableFistFrames = 0;
-  state.openSeenAt = 0;
   state._enhancedLift = 0;
   lastHighlightedIndex = -1;
   lastPointerIndex = -1;
@@ -753,7 +595,7 @@ function renderTableau() {
       } else if (state.ritualStage === "stopped" && index === state.selectedIndex) {
         enhanceCard();
       } else if (state.ritualStage === "highlighted" && index === state.selectedIndex) {
-        extractSelection("deck");
+        extractSelection();
       }
     });
     els.tableau.appendChild(button);
@@ -791,11 +633,9 @@ function stopOrbit(message = "牌环已停下：再次点击抽出这张牌") {
   state.orbitStoppedAt = Date.now();
   markStageChange();
   els.deckZone.className = "deck-zone spread stopped";
-  els.deckHint.textContent = state.cameraReady ? getCameraHint() : getFallbackHint();
-  els.status.textContent = message;
+  els.deckHint.textContent = getHint();
   smoothStopToCard(state.selectedIndex);
   highlightCard(state.selectedIndex);
-  pulsePortal();
 }
 
 function smoothStopToCard(targetIndex) {
@@ -824,14 +664,12 @@ function smoothStopToCard(targetIndex) {
   state.orbitFrame = requestAnimationFrame(decelerate);
 }
 
-function enhanceCard(message = "牌已增强：再次点击抽出这张牌") {
+function enhanceCard() {
   state.ritualStage = "highlighted";
   markStageChange();
   els.deckZone.className = "deck-zone spread stopped highlighted";
-  els.deckHint.textContent = state.cameraReady ? getCameraHint() : getFallbackHint();
-  els.status.textContent = message;
+  els.deckHint.textContent = getHint();
   updateOrbitCards();
-  pulsePortal();
   animateEnhancedLift();
 }
 
@@ -868,9 +706,10 @@ function animateChosenCard() {
 
 function measureOrbit() {
   const rect = els.tableau.getBoundingClientRect();
-  state.orbitRadiusX = Math.min(rect.width * 0.48, 500);
-  state.orbitRadiusY = Math.min(rect.height * 0.2, 92);
-  state.orbitLift = Math.min(rect.height * 0.2, 98);
+  const isMobile = window.innerWidth < 768;
+  state.orbitRadiusX = Math.max(isMobile ? 130 : 140, Math.min(rect.width * 0.48, 500));
+  state.orbitRadiusY = Math.max(isMobile ? 45 : 50, Math.min(rect.height * 0.2, 92));
+  state.orbitLift = Math.max(isMobile ? 45 : 50, Math.min(rect.height * 0.2, 98));
 }
 
 function updateOrbitCards() {
@@ -889,7 +728,9 @@ function updateOrbitCards() {
     const x = Math.sign(rawX) * Math.pow(Math.abs(rawX), exponent);
     const y = depth;
     const visualDepth = (depth + 1) / 2;
-    const scale = 0.55 + visualDepth * visualDepth * 0.45;
+    const scaleFloor = window.innerWidth < 768 ? 0.68 : 0.55;
+    const scaleRange = 1 - scaleFloor;
+    const scale = scaleFloor + visualDepth * visualDepth * scaleRange;
     const opacity = 1;
     const pitch = -2 + frontAmount * 3;
     const isSelected = index === state.selectedIndex && state.orbitStopped;
@@ -983,7 +824,7 @@ function updateSelectionFromPoint(point, showPointer = false) {
 }
 
 function handlePointerSelect(event) {
-  if (state.cameraReady || state.ritualStage !== "spread") return;
+  if (state.ritualStage !== "spread") return;
   const rect = els.tableau.getBoundingClientRect();
   updateSelectionFromPoint({
     x: (event.clientX - rect.left) / rect.width,
@@ -1034,57 +875,6 @@ function escapeHTML(value) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
-}
-
-function drawHandOverlay(results) {
-  const canvas = els.canvas;
-  const context = canvas.getContext("2d");
-  const rect = canvas.getBoundingClientRect();
-  const width = Math.max(1, Math.floor(rect.width));
-  const height = Math.max(1, Math.floor(rect.height));
-  if (canvas.width !== width || canvas.height !== height) {
-    canvas.width = width;
-    canvas.height = height;
-  }
-  context.clearRect(0, 0, width, height);
-  const points = results.multiHandLandmarks?.[0];
-  if (!points) return;
-  context.fillStyle = "rgba(230, 185, 93, 0.88)";
-  context.strokeStyle = "rgba(116, 192, 167, 0.7)";
-  context.lineWidth = 2;
-  const connections = [
-    [0, 1], [1, 2], [2, 3], [3, 4],
-    [0, 5], [5, 6], [6, 7], [7, 8],
-    [5, 9], [9, 10], [10, 11], [11, 12],
-    [9, 13], [13, 14], [14, 15], [15, 16],
-    [13, 17], [17, 18], [18, 19], [19, 20],
-    [0, 17]
-  ];
-  connections.forEach(([from, to]) => {
-    const a = mirrorPoint(points[from]);
-    const b = mirrorPoint(points[to]);
-    context.beginPath();
-    context.moveTo(a.x * width, a.y * height);
-    context.lineTo(b.x * width, b.y * height);
-    context.stroke();
-  });
-  points.forEach((point) => {
-    const p = mirrorPoint(point);
-    context.beginPath();
-    context.arc(p.x * width, p.y * height, 4, 0, Math.PI * 2);
-    context.fill();
-  });
-}
-
-function clearHandCanvas() {
-  const context = els.canvas.getContext("2d");
-  context.clearRect(0, 0, els.canvas.width, els.canvas.height);
-}
-
-function pulsePortal() {
-  els.portal.classList.remove("active");
-  void els.portal.offsetWidth;
-  els.portal.classList.add("active");
 }
 
 function renderHistory() {

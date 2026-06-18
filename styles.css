@@ -10,6 +10,16 @@
   --accent-2: #74c0a7;
   --danger: #d98672;
   --shadow: 0 24px 70px rgba(0, 0, 0, 0.34);
+  --sat: env(safe-area-inset-top, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+}
+
+html {
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 * {
@@ -19,6 +29,8 @@
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100%;
   overflow-x: hidden;
   background:
     radial-gradient(ellipse at center, transparent 42%, rgba(54, 24, 48, 0.38) 100%),
@@ -32,8 +44,16 @@ body {
 }
 
 button,
-textarea {
+textarea,
+input {
   font: inherit;
+}
+
+/* Prevent iOS auto-zoom on input focus */
+input,
+textarea,
+select {
+  font-size: 16px;
 }
 
 button {
@@ -45,6 +65,7 @@ button {
   display: block;
   width: 100%;
   min-height: 100vh;
+  min-height: 100svh;
   margin: 0;
   padding: 0;
 }
@@ -59,6 +80,7 @@ button {
 .oracle-stage {
   display: block;
   min-height: 100vh;
+  min-height: 100svh;
   padding: 0;
 }
 
@@ -190,6 +212,7 @@ body.question-fading .bubble-inner {
 
 .question-form textarea {
   width: 100%;
+  margin-top: 20px;
   min-height: 150px;
   resize: none;
   border: 1px solid rgba(179, 58, 92, 0.3);
@@ -213,7 +236,7 @@ body.question-fading .bubble-inner {
 
 .question-submit {
   align-self: center;
-  min-height: 38px;
+  min-height: 44px;
   border: 1px solid rgba(179, 58, 92, 0.32);
   border-radius: 8px;
   padding: 0 16px;
@@ -224,11 +247,60 @@ body.question-fading .bubble-inner {
   transform: translateY(-6px);
 }
 
-.question-submit:hover,
-.question-submit:focus-visible {
-  border-color: rgba(179, 58, 92, 0.56);
-  background: rgba(179, 58, 92, 0.16);
-  outline: none;
+/* 提问 + 渐隐：删掉内部按钮，padding 精确补位 44+2+14=60px */
+body.question-visible .question-submit,
+body.question-fading .question-submit {
+  display: none;
+}
+body.question-visible .question-form,
+body.question-fading .question-form {
+  padding-bottom: 60px;
+}
+
+/* 底部封印按钮：默认隐藏，提问阶段显示 */
+.seal-button {
+  display: none;
+  min-height: 48px;
+  border: 1px solid rgba(230, 185, 93, 0.35);
+  border-radius: 8px;
+  padding: 0 24px;
+  background: rgba(179, 58, 92, 0.7);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+body.question-visible .seal-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body.question-visible .draw-button {
+  display: none;
+}
+
+body.question-visible .action-panel {
+  z-index: 75;
+}
+
+/* 移动端提问阶段：按钮固定于 bubble 下方 */
+@media (max-width: 768px) {
+  body.question-visible .action-panel {
+    top: calc(44% + 200px) !important;
+    bottom: auto !important;
+  }
+}
+
+@media (hover: hover) {
+  .question-submit:hover,
+  .question-submit:focus-visible {
+    border-color: rgba(179, 58, 92, 0.56);
+    background: rgba(179, 58, 92, 0.16);
+    outline: none;
+  }
 }
 
 .bubble-inner::-webkit-scrollbar {
@@ -263,9 +335,11 @@ body.question-fading .bubble-inner {
   border: 1px solid rgba(201, 64, 106, 0.28);
 }
 
-.reading-panel .icon-button:hover {
-  background: rgba(201, 64, 106, 0.16);
-  border-color: rgba(201, 64, 106, 0.48);
+@media (hover: hover) {
+  .reading-panel .icon-button:hover {
+    background: rgba(201, 64, 106, 0.16);
+    border-color: rgba(201, 64, 106, 0.48);
+  }
 }
 
 .api-modal {
@@ -357,7 +431,7 @@ body.api-modal-visible .api-dialog {
 
 .api-save,
 .api-skip {
-  min-height: 38px;
+  min-height: 44px;
   border-radius: 8px;
   padding: 0 15px;
   font: inherit;
@@ -370,11 +444,13 @@ body.api-modal-visible .api-dialog {
   color: #b33a5c;
 }
 
-.api-save:hover,
-.api-save:focus-visible {
-  border-color: rgba(179, 58, 92, 0.58);
-  background: rgba(179, 58, 92, 0.18);
-  outline: none;
+@media (hover: hover) {
+  .api-save:hover,
+  .api-save:focus-visible {
+    border-color: rgba(179, 58, 92, 0.58);
+    background: rgba(179, 58, 92, 0.18);
+    outline: none;
+  }
 }
 
 .api-skip {
@@ -383,15 +459,16 @@ body.api-modal-visible .api-dialog {
   color: rgba(179, 58, 92, 0.72);
 }
 
-.api-skip:hover,
-.api-skip:focus-visible {
-  color: #b33a5c;
-  outline: none;
+@media (hover: hover) {
+  .api-skip:hover,
+  .api-skip:focus-visible {
+    color: #b33a5c;
+    outline: none;
+  }
 }
 
 .topbar,
-.reading-header,
-.camera-actions {
+.reading-header {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -402,9 +479,14 @@ body.api-modal-visible .api-dialog {
   justify-content: space-between;
 }
 
+.reading-actions {
+  display: flex;
+  gap: 0;
+}
+
 .topbar {
   position: fixed;
-  top: clamp(16px, 2.7vw, 34px);
+  top: max(clamp(16px, 2.7vw, 34px), var(--sat));
   left: clamp(18px, 3vw, 44px);
   z-index: 12;
   align-items: flex-start;
@@ -416,7 +498,7 @@ body.api-modal-visible .api-dialog {
   display: block;
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.46));
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.23));
   transform: translate(-30px, -10px) scale(0.8);
   transform-origin: top left;
   user-select: none;
@@ -452,8 +534,8 @@ h2 {
 .icon-button {
   display: grid;
   flex: 0 0 auto;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   place-items: center;
 }
 
@@ -482,17 +564,32 @@ h2 {
     transform 160ms ease;
 }
 
-.draw-button:hover,
-.draw-button:focus-visible {
-  outline: none;
-  filter:
-    drop-shadow(0 20px 32px rgba(0, 0, 0, 0.46))
-    drop-shadow(0 0 20px rgba(230, 185, 93, 0.36));
-  transform: translateY(-2px) scale(1.02);
+@media (hover: hover) {
+  .draw-button:hover,
+  .draw-button:focus-visible {
+    outline: none;
+    filter:
+      drop-shadow(0 20px 32px rgba(0, 0, 0, 0.46))
+      drop-shadow(0 0 20px rgba(230, 185, 93, 0.36));
+    transform: translateY(-2px) scale(1.02);
+  }
 }
 
 .draw-button:active {
   transform: translateY(1px) scale(0.99);
+}
+
+/* Prevent double-tap zoom on interactive elements */
+.draw-button,
+.deck,
+.gesture-card,
+.question-submit,
+.api-save,
+.api-skip,
+.icon-button,
+.draw-button,
+.deck {
+  touch-action: manipulation;
 }
 
 .ghost-button {
@@ -503,7 +600,7 @@ h2 {
 .action-panel {
   position: fixed;
   left: 50%;
-  bottom: clamp(28px, 5vh, 58px);
+  bottom: max(clamp(28px, 5vh, 58px), calc(var(--sab) + 8px));
   z-index: 60;
   display: flex;
   align-items: center;
@@ -521,143 +618,20 @@ h2 {
 }
 
 body.question-visible .action-panel {
-  opacity: 0;
-  pointer-events: none;
+  opacity: 1;
+  pointer-events: auto;
   transition: none;
 }
 
 .gesture-grid {
   display: block;
   min-height: 100vh;
+  min-height: 100svh;
 }
 
-.camera-card,
 .deck-zone {
   border: 0;
   background: transparent;
-}
-
-.camera-card {
-  position: fixed;
-  left: 0;
-  bottom: -10px;
-  z-index: 30;
-  display: block;
-  width: clamp(298px, 22.71vw, 413px);
-  aspect-ratio: 1448 / 1086;
-  overflow: visible;
-  border: 0;
-  background: transparent;
-  filter: none;
-  padding: 0;
-  transform: scale(0.84);
-  transform-origin: left bottom;
-  transition: opacity 1s ease;
-}
-
-body.question-visible .camera-card {
-  opacity: 0;
-  pointer-events: none;
-  transition: none;
-}
-
-.camera-frame {
-  position: absolute;
-  left: 50%;
-  top: 42%;
-  overflow: hidden;
-  width: 58%;
-  aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  background: #0c0d0c;
-  box-shadow:
-    0 0 0 12px rgba(230, 185, 93, 0.05),
-    0 0 56px rgba(116, 192, 167, 0.16);
-  transform: translate(-50%, -50%);
-}
-
-#cameraVideo,
-#handCanvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scaleX(-1);
-}
-
-#cameraVideo {
-  opacity: 0.42;
-}
-
-#handCanvas {
-  opacity: 0.62;
-}
-
-.camera-overlay {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-
-.camera-overlay p {
-  position: absolute;
-  bottom: 10px;
-  width: min(88%, 560px);
-  margin: 0;
-  color: var(--muted);
-  text-align: center;
-}
-
-.portal-ring {
-  width: 48%;
-  aspect-ratio: 1;
-  border: 2px solid rgba(230, 185, 93, 0.56);
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 16px rgba(230, 185, 93, 0.045),
-    0 0 70px rgba(116, 192, 167, 0.22),
-    inset 0 0 42px rgba(230, 185, 93, 0.14);
-}
-
-.portal-ring.active {
-  animation: pulse 0.7s ease-out;
-}
-
-@keyframes pulse {
-  0% {
-    transform: scale(0.92);
-  }
-  100% {
-    transform: scale(1.08);
-  }
-}
-
-.camera-actions {
-  position: absolute;
-  left: 50%;
-  top: 72%;
-  width: 76%;
-  padding: 0;
-  transform: translateX(-50%);
-}
-
-.camera-actions .ghost-button {
-  flex: 0 0 auto;
-}
-
-.meter {
-  display: none;
-}
-
-.meter span {
-  display: block;
-  width: 0;
-  height: 100%;
-  background: linear-gradient(90deg, var(--accent-2), var(--accent));
-  transition: width 120ms ease;
 }
 
 .deck-zone {
@@ -668,6 +642,7 @@ body.question-visible .camera-card {
   gap: 18px;
   width: 100vw;
   min-height: 100vh;
+  min-height: 100svh;
   padding: clamp(80px, 11vh, 130px) clamp(18px, 5vw, 80px) clamp(76px, 9vh, 110px);
   overflow: hidden;
   transition:
@@ -691,7 +666,15 @@ body.question-visible .camera-card {
   transform: translate(-50%, -50%);
   mix-blend-mode: screen;
   pointer-events: none;
+  opacity: 0;
   transition: opacity 1s ease;
+}
+
+/* 光晕仅在牌环展开/停止/抽牌后可见 */
+.deck-zone.spread::after,
+.deck-zone.stopped::after,
+.deck-zone.drawn::after {
+  opacity: 1;
 }
 
 body.question-visible .deck-zone::after {
@@ -699,66 +682,102 @@ body.question-visible .deck-zone::after {
   transition: none;
 }
 
+/* --- Idle Deck: 8张卡背横向排列，带堆叠感 --- */
 .deck {
   position: relative;
-  width: clamp(153px, 14.4vw, 241px);
-  aspect-ratio: 887 / 1774;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  width: auto;
+  max-width: 92vw;
+  height: auto;
   outline: none;
   z-index: 2;
-  transform: translateY(-10px);
-  transition:
-    transform 360ms ease,
-    opacity 220ms ease;
+  gap: 0;
+  transform: translateY(-14px);
+  transition: opacity 400ms ease;
 }
 
+/* Idle 态显示牌堆 */
 .deck-zone.idle .deck {
-  opacity: 0;
-  pointer-events: none;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .deck-card {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  flex-shrink: 0;
+  width: clamp(80px, 8.75vw, 125px);
+  aspect-ratio: 887 / 1774;
   border: 1px solid rgba(255, 244, 214, 0.22);
   border-radius: 5.6%;
   background: url("./assets/cards_back.png") center / contain no-repeat;
   box-shadow: none;
   filter:
-    drop-shadow(1px 1px 0 rgba(255, 246, 214, 0.18))
-    drop-shadow(3px 4px 0 rgba(43, 30, 42, 0.62))
-    drop-shadow(0 18px 28px rgba(0, 0, 0, 0.36));
+    drop-shadow(-1px -1px 0 rgba(255, 246, 214, 0.12))
+    drop-shadow(1px 0 0 rgba(255, 246, 214, 0.22))
+    drop-shadow(-1px 2px 0 rgba(20, 15, 28, 0.25))
+    drop-shadow(1px 2px 0 rgba(40, 28, 38, 0.45))
+    drop-shadow(0 18px 28px rgba(0, 0, 0, 0.35));
+  /* 负 margin 堆叠 + 微弧偏移 */
+  margin-left: calc(clamp(64px, 7vw, 100px) * -0.62);
+  transform: translateY(var(--arc-y, 0)) rotate(var(--arc-rotate, 0deg)) scale(var(--wave-scale, 1));
   transition:
-    transform 220ms ease,
-    filter 220ms ease;
+    transform 500ms cubic-bezier(0.2, 0.9, 0.25, 1.1),
+    opacity 400ms ease,
+    filter 400ms ease;
 }
 
-.card-a {
-  transform: rotate(-7deg) translate(-12px, 8px);
+.deck-card:first-child {
+  margin-left: 0;
 }
 
-.card-b {
-  transform: rotate(4deg) translate(8px, 2px);
-}
-
-.card-c {
-  transform: rotate(0);
-}
-
-.deck:hover .card-a,
-.deck:focus-visible .card-a {
-  transform: rotate(-12deg) translate(-28px, 10px);
-}
-
-.deck:hover .card-b,
-.deck:focus-visible .card-b {
-  transform: rotate(9deg) translate(24px, 0);
-}
-
+/* --- Scatter 动画：spread/drawn 时牌堆散开消失 --- */
 .deck-zone.spread .deck,
 .deck-zone.drawn .deck {
   opacity: 0;
   pointer-events: none;
-  transform: scale(0.76) translateY(-20px);
+}
+
+.deck-zone.spread .deck-card,
+.deck-zone.drawn .deck-card {
+  opacity: 0;
+  transform: translateY(-40px) scale(0.45);
+  pointer-events: none;
+}
+
+/* 18张逐张递延，涟漪散射 */
+.deck-zone.spread .deck-card:nth-child(1)  { transition-delay: 0s; }
+.deck-zone.spread .deck-card:nth-child(2)  { transition-delay: 0.014s; }
+.deck-zone.spread .deck-card:nth-child(3)  { transition-delay: 0.028s; }
+.deck-zone.spread .deck-card:nth-child(4)  { transition-delay: 0.042s; }
+.deck-zone.spread .deck-card:nth-child(5)  { transition-delay: 0.056s; }
+.deck-zone.spread .deck-card:nth-child(6)  { transition-delay: 0.070s; }
+.deck-zone.spread .deck-card:nth-child(7)  { transition-delay: 0.084s; }
+.deck-zone.spread .deck-card:nth-child(8)  { transition-delay: 0.098s; }
+.deck-zone.spread .deck-card:nth-child(9)  { transition-delay: 0.112s; }
+.deck-zone.spread .deck-card:nth-child(10) { transition-delay: 0.126s; }
+.deck-zone.spread .deck-card:nth-child(11) { transition-delay: 0.140s; }
+.deck-zone.spread .deck-card:nth-child(12) { transition-delay: 0.154s; }
+.deck-zone.spread .deck-card:nth-child(13) { transition-delay: 0.168s; }
+.deck-zone.spread .deck-card:nth-child(14) { transition-delay: 0.182s; }
+.deck-zone.spread .deck-card:nth-child(15) { transition-delay: 0.196s; }
+.deck-zone.spread .deck-card:nth-child(16) { transition-delay: 0.210s; }
+.deck-zone.spread .deck-card:nth-child(17) { transition-delay: 0.224s; }
+.deck-zone.spread .deck-card:nth-child(18) { transition-delay: 0.238s; }
+
+/* Hover: 整副牌堆微微上浮，保持原有弧度和偏转 */
+@media (hover: hover) {
+  .deck:hover .deck-card {
+    filter:
+      drop-shadow(-1px -1px 0 rgba(255, 246, 214, 0.16))
+      drop-shadow(1px 0 0 rgba(255, 246, 214, 0.26))
+      drop-shadow(-1px 2px 0 rgba(20, 15, 28, 0.32))
+      drop-shadow(1px 2px 0 rgba(40, 28, 38, 0.55))
+      drop-shadow(0 22px 34px rgba(0, 0, 0, 0.42));
+    transform: translateY(calc(var(--arc-y, 0px) - 4px)) rotate(var(--arc-rotate, 0deg)) scale(var(--wave-scale, 1));
+  }
 }
 
 .deck-zone.drawn,
@@ -798,10 +817,9 @@ body.question-visible .tableau {
   pointer-events: none;
 }
 
-.deck-zone.spread .tableau::before,
-.deck-zone.spread .tableau::after,
-.deck-zone.stopped .tableau::before,
-.deck-zone.stopped .tableau::after {
+/* 牌环线：始终存在，idle 时透明，spread/stopped 时渐显 */
+.tableau::before,
+.tableau::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -813,6 +831,15 @@ body.question-visible .tableau {
   filter:
     drop-shadow(0 0 10px rgba(239, 196, 91, 0.55))
     drop-shadow(0 0 28px rgba(239, 196, 91, 0.26));
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.deck-zone.spread .tableau::before,
+.deck-zone.spread .tableau::after,
+.deck-zone.stopped .tableau::before,
+.deck-zone.stopped .tableau::after {
+  opacity: 1;
 }
 
 .deck-zone.stopped.highlighted {
@@ -922,8 +949,10 @@ rotateX(var(--orbit-pitch, 0deg))
   opacity: 1;
 }
 
+/* 牌环转动时禁用 transform 过渡，避免与 JS 轨道计算冲突；
+   opacity/filter 保留过渡以支持初始 fade-in */
 .deck-zone.spread:not(.stopped) .gesture-card {
-  transition: none;
+  transition: opacity 200ms ease-out, filter 180ms ease;
 }
 
 .gesture-card.orbit-back {
@@ -988,6 +1017,38 @@ rotateX(var(--orbit-pitch, 0deg))
       rotateY(0deg)
       scale(calc(var(--orbit-scale, 0.86) * 1.6));
   }
+}
+
+/* --- Idle 态魔法阵：绝对居中于 deck-zone，整个 idle 阶段展示 --- */
+.idle-magic-circle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: calc(clamp(82px, 9vw, 131px) * 5.28);
+  aspect-ratio: 1;
+  background: url("./assets/magic_circle.png") center / contain no-repeat;
+  filter: brightness(1.2);
+  animation: magic-circle-spin 8s linear infinite;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.8s ease;
+}
+
+/* 仅封印问题后、占卜前可见 */
+.deck-zone.idle .idle-magic-circle {
+  opacity: 1;
+}
+
+body.question-visible .deck-zone .idle-magic-circle {
+  opacity: 0;
+}
+
+/* 提问阶段隐藏牌堆（优先级覆盖 .deck-zone.idle .deck） */
+body.question-visible .deck-zone .deck {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .magic-circle {
@@ -1094,19 +1155,23 @@ rotateX(var(--orbit-pitch, 0deg))
 .deck-hint {
   position: fixed;
   left: 50%;
-  top: calc(clamp(16px, 2.7vw, 34px) + 10px);
+  top: calc(clamp(16px, 2.7vw, 34px) + 52px);
   z-index: 12;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: min(540px, calc(100vw - 36px));
-  height: clamp(116px, 7.2vw, 134px);
+  width: auto;
+  min-width: 380px;
+  max-width: min(88vw, 500px);
+  height: auto;
+  min-height: clamp(78px, 7vw, 102px);
   margin: 0;
-  padding: 0 clamp(34px, 6vw, 88px);
-  background: url("./assets/remind_bg.png") center / 100% 100% no-repeat;
-  color: #9a6272;
+  padding: 14px 22px;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 14px;
+  color: #b33a5c;
   text-align: center;
-  font-size: clamp(0.9rem, 1.42vw, 1.18rem);
+  font-size: clamp(1.7rem, 3vw, 2.2rem);
   font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
@@ -1117,12 +1182,8 @@ rotateX(var(--orbit-pitch, 0deg))
 }
 
 body.question-visible .deck-hint {
-  opacity: 0;
+  opacity: 1;
   transition: none;
-}
-
-.camera-overlay p {
-  display: none;
 }
 
 .tarot-card {
@@ -1327,73 +1388,336 @@ body.question-visible .deck-hint {
   pointer-events: none;
 }
 
-@media (max-width: 980px) {
-  .reading-panel {
-    right: 14px;
-    width: min(420px, 42vw);
-  }
+/* ========================================
+   Responsive Breakpoints
+   ======================================== */
 
-  .card-bubble {
-    left: 14px;
-    width: min(420px, 42vw);
-  }
-}
+/* ---------- Tablet: 769-1400px（iPad / iPad Mini，不覆盖手机） ---------- */
+@media (min-width: 769px) and (max-width: 1400px) {
+  /* --- 与移动端一致：居中布局 --- */
 
-@media (max-width: 680px) {
+  /* Question bubble: 居中 */
   .card-bubble {
-    left: 50%;
-    top: 45%;
-    display: flex;
-    width: min(94vw, 420px);
+    left: 50% !important;
+    top: 44%;
+    width: min(60vw, 380px);
     height: auto;
+    min-height: 200px;
     padding: 10%;
     transform: translate(-50%, -50%) scaleX(-1);
+    background-size: contain;
   }
 
   body.question-visible .card-bubble,
   body.question-fading .card-bubble {
-    transform: translate(-50%, -50%) scaleX(-1) scale(1.4);
+    left: 50% !important;
+    top: 46%;
+    transform: translate(-50%, -50%) scaleX(-1) scale(1.08);
   }
 
   body.reading-visible .card-bubble {
-    display: none;
+    display: none !important;
   }
 
+  /* Reading panel: 居中粉色 bubble */
   .reading-panel {
-    left: 50%;
-    right: auto;
-    top: auto;
-    bottom: 96px;
-    width: min(94vw, 420px);
+    left: 50% !important;
+    right: auto !important;
+    top: 200px !important;
+    bottom: 280px !important;
+    width: min(70vw, 500px) !important;
+    max-height: none;
     height: auto;
-    padding: 10%;
+    padding: 28px 26px;
+    border-radius: 16px;
+    background: rgba(255, 242, 247, 0.95);
+    box-shadow:
+      0 12px 48px rgba(179, 58, 92, 0.14),
+      0 4px 18px rgba(0, 0, 0, 0.16);
+    transform: translateX(-50%) !important;
+    overflow-y: auto;
+    filter: none;
+    z-index: 3100;
+    transition: opacity 360ms ease 460ms, transform 360ms ease 460ms;
+  }
+
+  body:not(.reading-visible) .reading-panel {
+    opacity: 0;
+    transform: translateX(-50%) translateY(10px) !important;
+    pointer-events: none;
+    transition: opacity 200ms ease, transform 200ms ease;
+  }
+
+  /* Deck cards: vw 按屏宽等比 */
+  .deck-card {
+    width: 8vw;
+    margin-left: calc(8vw * -0.62);
+  }
+
+  .deck-card:first-child {
+    margin-left: 0;
+  }
+
+  .deck {
+    width: auto;
+    max-width: 90vw;
+  }
+
+  /* Hint: vw 按屏宽等比 */
+  .deck-hint {
+    width: auto;
+    min-width: 28vw;
+    max-width: 44vw;
+    min-height: 6vw;
+    padding: 1vw 1.6vw;
+    font-size: 2.2vw;
+    background-size: 100% auto;
     transform: translateX(-50%);
   }
 
-  .topbar {
-    width: min(300px, calc(100vw - 24px));
-  }
-
-  h1 {
-    font-size: clamp(1.8rem, 11vw, 3rem);
-  }
-
-  .camera-card {
-    width: min(88vw, 390px);
-  }
-
-  .camera-frame {
-    min-height: 0;
-  }
-
-  .camera-actions {
-    align-items: center;
-    flex-direction: column;
-  }
-
+  /* Action panel */
   .action-panel {
-    bottom: 18px;
-    width: clamp(105px, 34vw, 180px);
+    width: 18vw;
+    bottom: max(7vw, calc(var(--sab) + 5vw));
+  }
+
+  body.question-visible .action-panel {
+    top: calc(44% + 18vw) !important;
+    bottom: auto !important;
+  }
+
+  /* Topbar */
+  .topbar {
+    width: min(300px, 34vw);
+  }
+
+  /* Drawn cards */
+  .drawn-cards-stage {
+    left: 50%;
+    top: 50%;
+  }
+
+  body.reading-visible .drawn-cards-stage {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  body.reading-visible .deck-zone.drawn .drawn-cards-stage,
+  body.reading-visible .deck-zone.revealed .drawn-cards-stage {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Tableau */
+  .tableau {
+    top: 49%;
+  }
+
+  .deck-zone::after {
+    top: 51%;
+  }
+
+  /* Seal button: vw 等比 */
+  .seal-button {
+    min-height: 5vw;
+    padding: 0 3vw;
+    font-size: 1.6vw;
+    border-radius: 8px;
+  }
+
+  /* Draw button: vw 等比 */
+  .draw-button {
+    width: 16vw;
+  }
+
+  /* iPad（>1100px）问题框再放大 */
+  @media (min-width: 1100px) {
+    .card-bubble {
+      width: min(58vw, 500px);
+      min-height: 280px;
+      padding: 8%;
+    }
+  }
+
+  /* Question phase */
+  body.question-visible .deck-zone .deck {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  body.question-visible .deck-hint {
+    opacity: 1;
+    pointer-events: none;
+    transition: none;
+  }
+
+  body.question-visible .action-panel {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 75;
+  }
+}
+
+/* ---------- Mobile: ≤768px ---------- */
+@media (max-width: 768px) {
+  /* --- Question bubble: 居中缩小，两侧留边距 --- */
+  .card-bubble {
+    left: 50%;
+    top: 44%;
+    width: min(76vw, 340px);
+    height: auto;
+    min-height: 180px;
+    padding: 9%;
+    transform: translate(-50%, -50%) scaleX(-1);
+    background-size: contain;
+  }
+
+  body.question-visible .card-bubble,
+  body.question-fading .card-bubble {
+    left: 50%;
+    top: 46%;
+    transform: translate(-50%, -50%) scaleX(-1) scale(1.1);
+  }
+
+  body.reading-visible .card-bubble {
+    display: none !important;
+  }
+
+  /* --- Reading panel: 居中粉色 bubble，左右留边距 --- */
+  .reading-panel {
+    left: 50% !important;
+    right: auto !important;
+    top: 225px !important;
+    bottom: 235px !important;
+    width: min(84vw, 390px) !important;
+    max-height: none;
+    height: auto;
+    padding: 26px 22px;
+    padding-bottom: 26px;
+    border-radius: 16px;
+    background: rgba(255, 242, 247, 0.95);
+    box-shadow:
+      0 12px 48px rgba(179, 58, 92, 0.14),
+      0 4px 18px rgba(0, 0, 0, 0.16);
+    transform: translateX(-50%) !important;
+    overflow-y: auto;
+    filter: none;
+    z-index: 3100;
+    /* 等卡牌上移动画完成后才显现 */
+    transition: opacity 360ms ease 460ms, transform 360ms ease 460ms;
+  }
+
+  body:not(.reading-visible) .reading-panel {
+    opacity: 0;
+    transform: translateX(-50%) translateY(10px);
+    pointer-events: none;
+    transition: opacity 200ms ease, transform 200ms ease;
+  }
+
+  /* --- Orbit / Deck Zone: 整体下移 --- */
+  .tableau {
+    width: min(94vw, 1060px);
+    height: min(56vw, 560px);
+    perspective: 800px;
+    top: 49%;
+  }
+
+  .deck-zone::after {
+    width: min(82vw, 920px);
+    top: 51%;
+  }
+
+  .deck-zone.spread .tableau::before,
+  .deck-zone.stopped .tableau::before {
+    width: min(92vw, 980px);
+    height: min(40vw, 330px);
+  }
+
+  .deck-zone.spread .tableau::after,
+  .deck-zone.stopped .tableau::after {
+    width: min(82vw, 820px);
+    height: min(32vw, 250px);
+  }
+
+  /* --- Deck: 横向卡牌堆叠，移动端调整尺寸和重叠度 --- */
+  .deck {
+    width: auto;
+    max-width: 94vw;
+    transform: translateY(-10px);
+  }
+
+  .deck-card {
+    width: clamp(63px, 12.5vw, 98px);
+    margin-left: calc(clamp(63px, 12.5vw, 98px) * -0.66);
+  }
+
+  .deck-card:first-child {
+    margin-left: 0;
+  }
+
+  /* --- Drawn cards: 初始位置下移 + 阅读时平滑上移动画 --- */
+  .drawn-cards-stage {
+    left: 50%;
+    top: 50%;
+    min-width: min(88vw, 720px);
+    min-height: clamp(200px, 28vh, 350px);
+    gap: clamp(10px, 4vw, 40px);
+    transition:
+      opacity 260ms ease,
+      transform 420ms cubic-bezier(0.2, 0.9, 0.25, 1.1),
+      top 520ms cubic-bezier(0.2, 0.9, 0.25, 1.1);
+  }
+
+  /* 阅读显现时卡牌渐隐 */
+  body.reading-visible .drawn-cards-stage {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  body.reading-visible .deck-zone.drawn .drawn-cards-stage,
+  body.reading-visible .deck-zone.revealed .drawn-cards-stage {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* --- Hint banner: 下移 + auto-width --- */
+  .deck-hint {
+    top: max(calc(clamp(16px, 2.7vw, 34px) + 130px), calc(var(--sat) + 130px));
+    width: auto;
+    min-width: 310px;
+    max-width: min(86vw, 440px);
+    height: auto;
+    min-height: clamp(68px, 6.5vw, 92px);
+    padding: 12px 20px;
+    font-size: clamp(1.65rem, 4.5vw, 2.1rem);
+    white-space: nowrap;
+    line-height: 1.3;
+    transform: translateX(-50%);
+  }
+
+  /* --- Topbar / Logo: 下移 --- */
+  .topbar {
+    top: max(clamp(26px, 4.2vw, 50px), calc(var(--sat) + 12px));
+    width: min(260px, calc(100vw - 24px));
+  }
+
+  .brand-logo {
+    transform: translate(-18px, -6px) scale(0.72);
+  }
+
+  /* --- Action panel: 立即占卜保持原位置 --- */
+  .action-panel {
+    bottom: max(104px, calc(var(--sab) + 88px)) !important;
+    width: clamp(118px, 38vw, 200px);
+  }
+
+  body.question-visible .action-panel {
+    top: calc(44% + 200px) !important;
+    bottom: auto !important;
+  }
+
+  .draw-button {
+    width: 100%;
   }
 
   .primary-button,
@@ -1401,8 +1725,221 @@ body.question-visible .deck-hint {
     width: 100%;
   }
 
+  /* --- Footer --- */
+  .site-footer {
+    bottom: max(12px, calc(var(--sab) + 8px));
+    font-size: 0.6rem;
+    right: 12px;
+  }
+
+  /* --- API modal --- */
+  .api-dialog {
+    width: min(92vw, 440px);
+    padding: 24px 22px 22px;
+  }
+
+  /* --- Touch-friendly spacing for question form --- */
+  .question-form textarea {
+    min-height: 120px;
+  }
+
+  /* --- 提问阶段保留背景可见 --- */
+  body.question-visible .tableau {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  body.question-visible .deck-zone .deck {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  body.question-visible .deck-hint {
+    opacity: 1;
+    pointer-events: none;
+    transition: none;
+  }
+
+  body.question-visible .deck-zone::after {
+    opacity: 0.5;
+  }
+
+  body.question-visible .action-panel {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* ---------- Small phones: ≤480px ---------- */
+@media (max-width: 480px) {
+  .card-bubble {
+    width: min(84vw, 310px);
+    padding: 10%;
+    top: 42%;
+    background-size: contain;
+  }
+
+  body.question-visible .card-bubble,
+  body.question-fading .card-bubble {
+    transform: translate(-50%, -50%) scaleX(-1) scale(1.06);
+  }
+
+  .reading-panel {
+    top: 200px;
+    bottom: 310px;
+    width: min(90vw, 360px);
+    padding: 22px 16px;
+  }
+
+  .tableau {
+    perspective: 700px;
+    top: 47%;
+  }
+
   .drawn-cards-stage {
-    left: 50%;
-    top: 43%;
+    top: 50%;
+    gap: clamp(6px, 3vw, 20px);
+  }
+
+  body.reading-visible .drawn-cards-stage {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  body.reading-visible .deck-zone.drawn .drawn-cards-stage,
+  body.reading-visible .deck-zone.revealed .drawn-cards-stage {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .deck-hint {
+    top: max(calc(clamp(16px, 2.7vw, 34px) + 90px), calc(var(--sat) + 90px));
+    width: auto;
+    min-width: 280px;
+    max-width: min(90vw, 380px);
+    min-height: clamp(60px, 5.5vw, 80px);
+    padding: 10px 18px;
+    font-size: clamp(1.5rem, 5.4vw, 1.85rem);
+    transform: translateX(-50%);
+  }
+
+  .deck-card {
+    width: clamp(55px, 13.75vw, 83px);
+    margin-left: calc(clamp(55px, 13.75vw, 83px) * -0.68);
+  }
+
+  .deck-card:first-child {
+    margin-left: 0;
+  }
+
+  .topbar {
+    top: max(clamp(20px, 3.6vw, 38px), calc(var(--sat) + 8px));
+    width: min(220px, calc(100vw - 16px));
+  }
+
+  .brand-logo {
+    transform: translate(-12px, -4px) scale(0.64);
+  }
+
+  .action-panel {
+    bottom: max(54px, calc(var(--sab) + 40px));
+    width: clamp(110px, 42vw, 180px);
+  }
+
+  body.question-visible .action-panel {
+    top: calc(42% + 180px);
+    bottom: auto;
+  }
+
+  .api-dialog {
+    padding: 20px 16px 18px;
+  }
+
+  .api-dialog h2 {
+    font-size: 1.15rem;
+  }
+
+  .question-label {
+    font-size: 0.95rem;
+  }
+}
+
+/* ---------- Landscape on short screens ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  .deck-zone {
+    padding-top: clamp(40px, 6vh, 60px);
+    padding-bottom: clamp(40px, 6vh, 60px);
+  }
+
+  .tableau {
+    top: 46%;
+    height: min(60vw, 400px);
+    perspective: 700px;
+  }
+
+  .drawn-cards-stage {
+    top: 50%;
+    min-height: clamp(150px, 38vh, 280px);
+  }
+
+  body.reading-visible .drawn-cards-stage {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  body.reading-visible .deck-zone.drawn .drawn-cards-stage,
+  body.reading-visible .deck-zone.revealed .drawn-cards-stage {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .card-bubble {
+    top: 44%;
+    padding: 8%;
+    width: min(60vw, 320px);
+    background-size: contain;
+  }
+
+  body.question-visible .card-bubble,
+  body.question-fading .card-bubble {
+    top: 46%;
+    transform: translate(-50%, -50%) scaleX(-1) scale(1.05);
+  }
+
+  .reading-panel {
+    top: 160px;
+    bottom: 250px;
+    width: min(70vw, 400px);
+    max-height: none;
+    padding: 16px 20px;
+  }
+
+  .deck-hint {
+    top: max(calc(clamp(16px, 2.7vw, 34px) + 42px), calc(var(--sat) + 42px));
+    width: auto;
+    min-width: 290px;
+    max-width: min(70vw, 380px);
+    min-height: clamp(50px, 4vw, 68px);
+    padding: 8px 16px;
+    font-size: clamp(1.45rem, 3.8vw, 1.75rem);
+    transform: translateX(-50%);
+  }
+
+  .action-panel {
+    bottom: max(32px, calc(var(--sab) + 22px));
+  }
+
+  body.question-visible .action-panel {
+    top: calc(44% + 160px);
+    bottom: auto;
+  }
+
+  .topbar {
+    top: max(10px, var(--sat));
+    width: min(200px, 25vw);
+  }
+
+  .brand-logo {
+    transform: translate(-10px, -4px) scale(0.58);
   }
 }

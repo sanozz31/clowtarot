@@ -2,7 +2,7 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#121212" />
     <title>ClowTarot</title>
     <link rel="icon" type="image/png" href="./assets/icon.png" />
@@ -13,50 +13,32 @@
   </head>
   <body>
     <main class="app-shell">
-      <section class="oracle-stage" aria-label="手势抽牌区域">
+      <section class="oracle-stage" aria-label="库洛牌抽牌区域">
         <header class="topbar">
-          <img class="brand-logo" src="./assets/logo.png" alt="ClowTarot｜挥手库洛牌" />
+          <img class="brand-logo" src="./assets/logo.png" alt="ClowTarot｜今日库洛牌" />
         </header>
 
         <div class="action-panel">
           <button class="primary-button draw-button" id="drawButton" type="button" aria-label="立即抽牌"></button>
+          <button class="seal-button" id="sealButton" type="button" aria-label="封印问题">封印问题</button>
         </div>
 
         <div class="gesture-grid">
-          <section class="camera-card" aria-label="摄像头手势识别">
-            <div class="camera-frame" id="cameraFrame">
-              <video id="cameraVideo" autoplay playsinline muted></video>
-              <canvas id="handCanvas"></canvas>
-              <div class="camera-overlay">
-                <div class="portal-ring"></div>
-                <p id="gestureStatus">开启手势后，先伸出五指</p>
-              </div>
-            </div>
-            <div class="camera-actions">
-              <button class="ghost-button" id="cameraButton" type="button">开启手势</button>
-              <div class="meter" aria-hidden="true"><span id="motionMeter"></span></div>
-            </div>
-          </section>
-
           <section class="deck-zone" id="deckZone" aria-label="库洛牌堆俯视区">
-            <div class="deck" id="deck" role="button" tabindex="0" aria-label="手势牌堆">
-              <div class="deck-card card-a"></div>
-              <div class="deck-card card-b"></div>
-              <div class="deck-card card-c"></div>
-            </div>
+            <div class="idle-magic-circle" id="idleMagicCircle" aria-hidden="true"></div>
+            <div class="deck" id="deck" role="button" tabindex="0" aria-label="待抽牌堆"></div>
             <div class="tableau" id="tableau" aria-label="摊开的库洛牌">
               <div class="magic-circle" id="magicCircle"></div>
               <div class="selection-frame" id="selectionFrame"></div>
             </div>
             <div class="drawn-cards-stage" id="drawnCardsStage" aria-label="抽出的库洛牌"></div>
-            <p class="deck-hint" id="deckHint">点击立即抽牌或五指张开，启动牌环</p>
+            <p class="deck-hint" id="deckHint">点击立即占卜，启动牌环</p>
           </section>
         </div>
       </section>
 
       <aside class="card-bubble" id="cardBubble" aria-label="提问气泡">
         <form class="question-form" id="questionForm">
-          <label class="question-label" for="questionInput">请写下此刻想问的问题</label>
           <textarea id="questionInput" maxlength="240" placeholder="例如：我该如何看待现在这段关系？"></textarea>
           <button class="question-submit" type="submit">封印问题</button>
         </form>
@@ -69,9 +51,14 @@
             <p class="eyebrow">Reading</p>
             <h2 id="readingTitle"></h2>
           </div>
-          <button class="icon-button" id="copyButton" type="button" aria-label="复制解读" title="复制解读">
-            <span aria-hidden="true">⧉</span>
-          </button>
+          <div class="reading-actions">
+            <button class="icon-button" id="copyButton" type="button" aria-label="复制解读" title="复制解读">
+              <span aria-hidden="true">⧉</span>
+            </button>
+            <button class="icon-button" id="closeReadingButton" type="button" aria-label="关闭解读" title="关闭解读">
+              <span aria-hidden="true">✕</span>
+            </button>
+          </div>
         </div>
         <div class="interpretation" id="interpretation"></div>
       </aside>
@@ -89,8 +76,6 @@
       </form>
     </div>
     <footer class="site-footer">功能仍在开发中，若有问题请联系sanozz@163.com</footer>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
     <script src="./config.js"></script>
     <script src="./app.js"></script>
   </body>

@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ClowTarot Preview</title>
+  <style>
+    :root {
+      --toolbar-bg: #1a1a1c;
+      --toolbar-border: rgba(255, 255, 255, 0.08);
+      --text: #f5f5f7;
+      --muted: #a1a1aa;
+      --dim: #73737d;
+      --gold: #e6b95d;
+      --canvas: #2c2c2e;
+      --dot: rgba(255, 255, 255, 0.06);
+      --phone: #171719;
+      --phone-edge: #3a3a3d;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.46);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--canvas);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 52px 0 0;
+      pointer-events: none;
+      background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
+      background-size: 20px 20px;
+      z-index: 0;
+    }
+
+    .toolbar {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 52px;
+      padding: 0 max(12px, env(safe-area-inset-left)) 0 max(12px, env(safe-area-inset-right));
+      background: var(--toolbar-bg);
+      border-bottom: 1px solid var(--toolbar-border);
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+    }
+
+    .toolbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+      padding-right: 6px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--gold);
+      box-shadow: 0 0 18px rgba(230, 185, 93, 0.55);
+    }
+
+    .divider {
+      flex: 0 0 auto;
+      width: 1px;
+      height: 22px;
+      background: var(--toolbar-border);
+    }
+
+    .device-group,
+    .action-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex: 0 0 auto;
+    }
+
+    .spacer {
+      flex: 1 1 auto;
+      min-width: 8px;
+    }
+
+    button,
+    a {
+      font: inherit;
+    }
+
+    .device-btn,
+    .icon-btn,
+    .open-btn,
+    .size-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      border-radius: 6px;
+      white-space: nowrap;
+      font-size: 11.5px;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .device-btn {
+      gap: 4px;
+      padding: 0 10px;
+      border: 0;
+      color: var(--muted);
+      background: transparent;
+      font-weight: 650;
+      cursor: pointer;
+      transition: color 140ms ease, background 140ms ease;
+    }
+
+    .device-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .device-btn.is-active {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .device-btn .dim {
+      color: var(--dim);
+      font-size: 10.5px;
+      font-weight: 500;
+    }
+
+    .icon-btn,
+    .open-btn {
+      gap: 6px;
+      padding: 0 9px;
+      border: 1px solid var(--toolbar-border);
+      color: var(--muted);
+      background: transparent;
+      font-weight: 650;
+      text-decoration: none;
+      cursor: pointer;
+      transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
+    }
+
+    .icon-btn:hover,
+    .open-btn:hover {
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .icon-btn.is-active {
+      color: var(--gold);
+      border-color: rgba(230, 185, 93, 0.38);
+      background: rgba(230, 185, 93, 0.1);
+    }
+
+    .icon-btn svg,
+    .open-btn svg {
+      width: 14px;
+      height: 14px;
+      flex: 0 0 auto;
+    }
+
+    .size-pill {
+      gap: 4px;
+      padding: 0 10px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid transparent;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .size-pill strong {
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .canvas {
+      position: fixed;
+      inset: 52px 0 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 0;
+      padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+        max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+      overflow: auto;
+    }
+
+    .canvas.is-unfit {
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: 48px;
+    }
+
+    .stage {
+      position: relative;
+      flex: 0 0 auto;
+      width: 440px;
+      height: 956px;
+      transform-origin: center center;
+      transition:
+        width 240ms cubic-bezier(0.2, 0, 0.2, 1),
+        height 240ms cubic-bezier(0.2, 0, 0.2, 1),
+        transform 240ms cubic-bezier(0.2, 0, 0.2, 1);
+    }
+
+    .device-shell {
+      position: absolute;
+      inset: -16px;
+      border-radius: 34px;
+      background: var(--phone);
+      box-shadow:
+        0 0 0 2px #29292c,
+        0 0 0 5px var(--phone),
+        0 0 0 6px var(--phone-edge),
+        var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+
+    .dynamic-island {
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      width: 120px;
+      height: 28px;
+      border-radius: 16px;
+      background: #050506;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%);
+      transition: opacity 180ms ease;
+    }
+
+    .home-indicator {
+      position: absolute;
+      left: 50%;
+      bottom: -9px;
+      width: 100px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.36);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%);
+      transition: opacity 180ms ease;
+    }
+
+    .stage.is-phone .device-shell,
+    .stage.is-phone .dynamic-island,
+    .stage.is-phone .home-indicator {
+      opacity: 1;
+    }
+
+    .preview-frame {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #101111;
+      box-shadow: var(--shadow);
+      transition: border-radius 180ms ease;
+    }
+
+    .stage.is-phone .preview-frame {
+      border-radius: 18px;
+    }
+
+    iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #101111;
+    }
+
+    .scale-badge {
+      position: fixed;
+      right: max(16px, env(safe-area-inset-right));
+      bottom: max(16px, env(safe-area-inset-bottom));
+      z-index: 10;
+      min-width: 48px;
+      padding: 5px 10px;
+      border: 1px solid var(--toolbar-border);
+      border-radius: 6px;
+      color: var(--muted);
+      background: rgba(26, 26, 28, 0.9);
+      font-size: 10.5px;
+      font-weight: 650;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+
+    /* ========================================
+       Responsive Breakpoints
+       参考 awesome-design-md 响应式设计思路：
+       - 清晰断点 + 行为变化文档化
+       - 触控目标 ≥ 44px
+       - 折叠策略：次要元素优先隐藏
+       - 阶梯式尺寸缩放
+       ======================================== */
+
+    /* ---------- Narrow / Small Desktop: ≤1200px ---------- */
+    @media (max-width: 1200px) {
+      .device-btn {
+        padding: 0 8px;
+      }
+
+      .device-btn .dim {
+        display: none;
+      }
+
+      .canvas {
+        padding: 20px;
+      }
+    }
+
+    /* ---------- Tablet: ≤980px ---------- */
+    @media (max-width: 980px) {
+      .toolbar {
+        gap: 5px;
+        padding-left: max(10px, env(safe-area-inset-left));
+        padding-right: max(10px, env(safe-area-inset-right));
+      }
+
+      .brand {
+        font-size: 12px;
+        gap: 6px;
+      }
+
+      .brand-dot {
+        width: 7px;
+        height: 7px;
+      }
+
+      .divider {
+        height: 18px;
+      }
+
+      .device-btn {
+        padding: 0 7px;
+        font-size: 11px;
+        height: 28px;
+        border-radius: 5px;
+      }
+
+      .icon-btn,
+      .open-btn {
+        padding: 0 7px;
+        height: 28px;
+        font-size: 11px;
+        border-radius: 5px;
+      }
+
+      .icon-btn svg,
+      .open-btn svg {
+        width: 13px;
+        height: 13px;
+      }
+
+      .size-pill {
+        padding: 0 8px;
+        height: 28px;
+        font-size: 10.5px;
+      }
+
+      .canvas {
+        padding: 16px;
+      }
+
+      .device-shell {
+        inset: -12px;
+        border-radius: 28px;
+      }
+
+      .dynamic-island {
+        width: 100px;
+        height: 24px;
+        top: -3px;
+      }
+
+      .home-indicator {
+        width: 80px;
+        bottom: -7px;
+      }
+
+      .scale-badge {
+        right: max(12px, env(safe-area-inset-right));
+        bottom: max(12px, env(safe-area-inset-bottom));
+      }
+    }
+
+    /* ---------- Mobile: ≤768px ---------- */
+    @media (max-width: 768px) {
+      /* --- Toolbar: 只保留设备名，动作按钮仅图标 --- */
+      .toolbar {
+        gap: 4px;
+        height: 44px;
+        padding-left: max(8px, env(safe-area-inset-left));
+        padding-right: max(8px, env(safe-area-inset-right));
+      }
+
+      .brand span {
+        font-size: 11px;
+      }
+
+      .brand-dot {
+        width: 6px;
+        height: 6px;
+      }
+
+      .divider {
+        height: 16px;
+        margin: 0 2px;
+      }
+
+      /* 设备按钮：去掉尺寸标注，缩小间距 */
+      .device-btn {
+        padding: 0 6px;
+        height: 30px;
+        font-size: 10.5px;
+        gap: 2px;
+        border-radius: 5px;
+      }
+
+      .device-btn .dim {
+        display: none;
+      }
+
+      /* 动作按钮：隐藏文字，仅图标 */
+      .icon-btn,
+      .open-btn {
+        padding: 0;
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+        gap: 0;
+        border-radius: 5px;
+        font-size: 0;
+        justify-content: center;
+      }
+
+      .icon-btn svg,
+      .open-btn svg {
+        width: 15px;
+        height: 15px;
+      }
+
+      .icon-btn span,
+      .open-btn span {
+        display: none;
+      }
+
+      /* 尺寸指示器：缩小 */
+      .size-pill {
+        padding: 0 7px;
+        height: 30px;
+        font-size: 10px;
+        gap: 2px;
+      }
+
+      /* --- Canvas：全屏铺满 --- */
+      .canvas {
+        inset: 44px 0 0;
+        padding: 0;
+        align-items: stretch;
+        justify-content: stretch;
+        overflow: hidden;
+      }
+
+      .canvas.is-unfit {
+        padding: 0;
+        align-items: stretch;
+        justify-content: stretch;
+      }
+
+      /* --- Stage：去掉设备外壳，填满画布 --- */
+      .stage {
+        width: 100% !important;
+        height: 100% !important;
+        transform: none !important;
+        transition: none;
+      }
+
+      .device-shell,
+      .dynamic-island,
+      .home-indicator {
+        display: none;
+      }
+
+      .preview-frame {
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      .stage.is-phone .preview-frame {
+        border-radius: 0;
+      }
+
+      /* --- Scale badge：移动端隐藏（始终 100%） --- */
+      .scale-badge {
+        display: none;
+      }
+    }
+
+    /* ---------- Small Phones: ≤480px ---------- */
+    @media (max-width: 480px) {
+      .toolbar {
+        gap: 2px;
+        height: 40px;
+        padding-left: max(6px, env(safe-area-inset-left));
+        padding-right: max(6px, env(safe-area-inset-right));
+      }
+
+      .brand span {
+        display: none;
+      }
+
+      .brand-dot {
+        width: 7px;
+        height: 7px;
+      }
+
+      .brand {
+        padding-right: 2px;
+      }
+
+      .divider {
+        height: 14px;
+        margin: 0 1px;
+      }
+
+      .device-btn {
+        padding: 0 5px;
+        height: 28px;
+        font-size: 10px;
+        border-radius: 4px;
+      }
+
+      .icon-btn,
+      .open-btn {
+        width: 28px;
+        height: 28px;
+        min-width: 28px;
+        border-radius: 4px;
+      }
+
+      .icon-btn svg,
+      .open-btn svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      .size-pill {
+        padding: 0 5px;
+        height: 28px;
+        font-size: 9.5px;
+      }
+
+      .canvas {
+        inset: 40px 0 0;
+      }
+    }
+
+    /* ---------- Landscape / Short Screens ---------- */
+    @media (orientation: landscape) and (max-height: 600px) {
+      .toolbar {
+        height: 38px;
+        gap: 3px;
+      }
+
+      .canvas {
+        inset: 38px 0 0;
+      }
+
+      .device-btn,
+      .icon-btn,
+      .open-btn,
+      .size-pill {
+        height: 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar" aria-label="ClowTarot 设备预览工具栏">
+    <div class="brand" aria-label="ClowTarot Preview">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>ClowTarot Preview</span>
+    </div>
+    <div class="divider" aria-hidden="true"></div>
+
+    <nav class="device-group" id="deviceGroup" aria-label="设备尺寸预设">
+      <button class="device-btn" type="button" data-w="375" data-h="667" data-kind="phone" aria-pressed="false">iPhone SE<span class="dim">375×667</span></button>
+      <button class="device-btn" type="button" data-w="393" data-h="852" data-kind="phone" aria-pressed="false">iPhone 16<span class="dim">393×852</span></button>
+      <button class="device-btn is-active" type="button" data-w="440" data-h="956" data-kind="phone" aria-pressed="true">iPhone 16 Pro Max<span class="dim">440×956</span></button>
+      <button class="device-btn" type="button" data-w="1024" data-h="768" data-kind="tablet" aria-pressed="false">iPad Mini<span class="dim">1024×768</span></button>
+      <button class="device-btn" type="button" data-w="1366" data-h="1024" data-kind="tablet" aria-pressed="false">iPad<span class="dim">1366×1024</span></button>
+      <button class="device-btn" type="button" data-w="1440" data-h="900" data-kind="desktop" aria-pressed="false">Desktop<span class="dim">1440×900</span></button>
+    </nav>
+
+    <div class="spacer" aria-hidden="true"></div>
+
+    <div class="action-group">
+      <button class="icon-btn" id="rotateButton" type="button" aria-pressed="false" title="横竖屏切换 (R)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 7v6h-6"></path>
+          <path d="M3 17v-6h6"></path>
+          <path d="M7.5 7.5A7 7 0 0 1 19.4 12"></path>
+          <path d="M16.5 16.5A7 7 0 0 1 4.6 12"></path>
+        </svg>
+        <span>旋转</span>
+      </button>
+
+      <button class="icon-btn is-active" id="fitButton" type="button" aria-pressed="true" title="自适应缩放 (F)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+          <path d="M16 3h3a2 2 0 0 1 2 2v3"></path>
+          <path d="M21 16v3a2 2 0 0 1-2 2h-3"></path>
+          <path d="M8 21H5a2 2 0 0 1-2-2v-3"></path>
+        </svg>
+        <span>适应</span>
+      </button>
+
+      <div class="size-pill" aria-label="当前尺寸">
+        <strong id="sizeW">440</strong><span>×</span><strong id="sizeH">956</strong>
+      </div>
+
+      <a class="open-btn" href="./index.html" target="_blank" rel="noopener" title="在新标签页打开">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+          <path d="M15 3h6v6"></path>
+          <path d="M10 14 21 3"></path>
+        </svg>
+        <span>打开</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="canvas" id="canvas" aria-label="设备预览画布">
+    <section class="stage is-phone" id="stage" aria-label="ClowTarot 当前设备预览">
+      <div class="device-shell" aria-hidden="true"></div>
+      <div class="dynamic-island" aria-hidden="true"></div>
+      <div class="home-indicator" aria-hidden="true"></div>
+      <div class="preview-frame">
+        <iframe id="previewIframe" src="./index.html" title="ClowTarot" scrolling="no"></iframe>
+      </div>
+    </section>
+  </main>
+
+  <div class="scale-badge" id="scaleBadge">100%</div>
+
+  <script>
+    (function () {
+      var MOBILE_BREAKPOINT = 768;
+      var devices = Array.prototype.slice.call(document.querySelectorAll(".device-btn"));
+      var canvas = document.getElementById("canvas");
+      var stage = document.getElementById("stage");
+      var rotateButton = document.getElementById("rotateButton");
+      var fitButton = document.getElementById("fitButton");
+      var sizeW = document.getElementById("sizeW");
+      var sizeH = document.getElementById("sizeH");
+      var scaleBadge = document.getElementById("scaleBadge");
+      var iframe = document.getElementById("previewIframe");
+
+      var state = {
+        width: 440,
+        height: 956,
+        kind: "phone",
+        landscape: false,
+        fit: true,
+        mobile: false
+      };
+
+      function isMobile() {
+        return window.innerWidth <= MOBILE_BREAKPOINT;
+      }
+
+      function actualSize() {
+        return state.landscape
+          ? { width: state.height, height: state.width }
+          : { width: state.width, height: state.height };
+      }
+
+      function isPhoneFrame() {
+        return state.kind === "phone";
+      }
+
+      function setPressed(element, value) {
+        element.classList.toggle("is-active", value);
+        element.setAttribute("aria-pressed", String(value));
+      }
+
+      function applyDeviceButton(activeButton) {
+        devices.forEach(function (button) {
+          setPressed(button, button === activeButton);
+        });
+      }
+
+      function render() {
+        var size = actualSize();
+        var phone = isPhoneFrame();
+
+        if (state.mobile) {
+          // 移动端：清除内联样式，CSS 控制全屏铺满
+          stage.style.width = "";
+          stage.style.height = "";
+          stage.style.transform = "";
+          stage.classList.remove("is-phone");
+        } else {
+          stage.style.width = size.width + "px";
+          stage.style.height = size.height + "px";
+          stage.classList.toggle("is-phone", phone);
+        }
+
+        sizeW.textContent = size.width;
+        sizeH.textContent = size.height;
+
+        resizePreview();
+      }
+
+      function resizePreview() {
+        if (state.mobile) {
+          // 移动端：全屏模式，不需要缩放计算
+          canvas.classList.remove("is-unfit");
+          stage.style.transform = "";
+          scaleBadge.textContent = "";
+          return;
+        }
+
+        canvas.classList.toggle("is-unfit", !state.fit);
+
+        if (!state.fit) {
+          stage.style.transform = "none";
+          scaleBadge.textContent = "100%";
+          return;
+        }
+
+        var size = actualSize();
+        var rect = canvas.getBoundingClientRect();
+        var margin = isPhoneFrame() ? 48 : 16;
+        var scale = Math.min(1, rect.width / (size.width + margin), rect.height / (size.height + margin));
+
+        stage.style.transform = "scale(" + scale.toFixed(3) + ")";
+        scaleBadge.textContent = Math.round(scale * 100) + "%";
+      }
+
+      function handleViewportChange() {
+        var wasMobile = state.mobile;
+        state.mobile = isMobile();
+
+        if (wasMobile !== state.mobile) {
+          // 跨越断点时重渲染
+          render();
+        } else {
+          resizePreview();
+        }
+      }
+
+      function selectDevice(button) {
+        state.width = parseInt(button.dataset.w, 10);
+        state.height = parseInt(button.dataset.h, 10);
+        state.kind = button.dataset.kind;
+        applyDeviceButton(button);
+        render();
+      }
+
+      function toggleRotate() {
+        state.landscape = !state.landscape;
+        setPressed(rotateButton, state.landscape);
+        render();
+      }
+
+      function toggleFit() {
+        state.fit = !state.fit;
+        setPressed(fitButton, state.fit);
+        resizePreview();
+      }
+
+      devices.forEach(function (button) {
+        button.addEventListener("click", function () {
+          selectDevice(button);
+        });
+      });
+
+      rotateButton.addEventListener("click", toggleRotate);
+      fitButton.addEventListener("click", toggleFit);
+
+      // 使用 matchMedia 监听移动端断点穿越 + resize 处理缩放
+      var mobileQuery = window.matchMedia("(max-width: " + MOBILE_BREAKPOINT + "px)");
+      mobileQuery.addEventListener("change", handleViewportChange);
+      window.addEventListener("resize", function () {
+        // resize 触发缩放重算（非断点穿越时 matchMedia 已处理）
+        if (!state.mobile) {
+          resizePreview();
+        }
+      });
+
+      window.addEventListener("keydown", function (event) {
+        var tagName = event.target && event.target.tagName;
+        var key = event.key.toLowerCase();
+
+        if (tagName === "INPUT" || tagName === "TEXTAREA" || tagName === "SELECT") {
+          return;
+        }
+
+        if (event.metaKey || event.ctrlKey || event.altKey) {
+          return;
+        }
+
+        if (key >= "1" && key <= "6") {
+          event.preventDefault();
+          devices[Number(key) - 1].click();
+          return;
+        }
+
+        if (key === "r") {
+          event.preventDefault();
+          toggleRotate();
+          return;
+        }
+
+        if (key === "f") {
+          event.preventDefault();
+          toggleFit();
+        }
+      });
+
+      iframe.addEventListener("load", function () {
+        try {
+          iframe.contentWindow.addEventListener("keydown", function (event) {
+            var cloned = new KeyboardEvent("keydown", {
+              key: event.key,
+              altKey: event.altKey,
+              ctrlKey: event.ctrlKey,
+              metaKey: event.metaKey,
+              shiftKey: event.shiftKey,
+              bubbles: true
+            });
+            window.dispatchEvent(cloned);
+          });
+        } catch (error) {
+          // Direct file preview can vary by browser security settings; parent shortcuts still work.
+        }
+      });
+
+      // 初始化移动端状态
+      state.mobile = isMobile();
+      render();
+    })();
+  </script>
+</body>
+</html>
