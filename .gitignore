@@ -7,3 +7,14 @@ assets/icon.iconset/
 config.js
 package.json
 package-lock.json
+
+# Capacitor / Android
+# www/ 由 scripts/sync-web.sh 生成的 webDir
+www/
+# android/ Capacitor 原生工程,可由 cap add android 重建(见 doc/android-build.md)
+android/
+# resources/ capacitor-assets 的图标源,可重建
+resources/
+# 签名密钥与凭据,绝不入库,务必本地备份
+*.keystore
+keystore.properties
