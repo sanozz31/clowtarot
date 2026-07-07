@@ -46,8 +46,8 @@ Screen 1: 今日 / Question Home
 Screen 2: 抽牌仪式 / Ritual
 - Immersive full-screen ritual scene.
 - Top small folded bubble showing the user's question.
-- Center: golden magic circle, stacked Clow card backs in the middle.
-- Bottom instruction: "轻触牌堆，唤醒牌阵"
+- Center: golden magic circle with Clow cards forming an orbit around it.
+- Bottom instruction: "点击立即占卜或库洛牌，启动牌阵"
 - Include a primary action state or annotation showing the next step: after tapping, cards spread in an arc or orbit around the magic circle.
 - Add a selected card with stronger glow and label "已选择".
 - CTA: "抽出这张牌"
@@ -93,7 +93,7 @@ Screen 7: 设置
 - Sections:
   - "AI 解读" with DeepSeek API Key input, save button "保存密钥", toggle "使用 AI 解读".
   - "体验" with toggles "保存历史", "减少动画".
-  - "隐私" text: "历史记录保存在本机，不会上传。"
+  - "隐私" text: "历史记录保存在本机，可随时清空。"
   - Button "清空历史"
   - About contact line: "sanozz@163.com"
 - Keep this screen calm, utilitarian, and visually consistent.
@@ -114,18 +114,17 @@ Sample reading copy for the result screen:
 
 If Stitch supports image upload, use these local assets as references:
 
-- Background mood: `/Users/sano/Projects/260616ClowTarot_v1.1/assets/bg.png`
-- Logo mood: `/Users/sano/Projects/260616ClowTarot_v1.1/assets/logo.png`
-- Card back: `/Users/sano/Projects/260616ClowTarot_v1.1/assets/cards_back.png`
-- Draw button style: `/Users/sano/Projects/260616ClowTarot_v1.1/assets/draw_btn.png`
-- Reading bubble: `/Users/sano/Projects/260616ClowTarot_v1.1/assets/reading_bubble.png`
-- Magic circle: `/Users/sano/Projects/260616ClowTarot_v1.1/assets/magic_circle.png`
+- Background mood: `/Users/sano/Projects/260529ClowTarot/assets/bg.png`
+- Logo mood: `/Users/sano/Projects/260529ClowTarot/assets/logo.png`
+- Card back: `/Users/sano/Projects/260529ClowTarot/assets/cards_back.png`
+- Draw button style: `/Users/sano/Projects/260529ClowTarot/assets/draw_btn.png`
+- Reading bubble: `/Users/sano/Projects/260529ClowTarot/assets/reading_bubble.png`
+- Magic circle: `/Users/sano/Projects/260529ClowTarot/assets/magic_circle.png`
 
 ## Follow-up Iteration Prompt
 
 After Stitch creates the first version, use this refinement prompt:
 
 ```text
-Refine the prototype to feel closer to the provided visual assets: more pearly white and sakura pink, more delicate warm-gold linework, less generic tarot darkness. Make the ritual screen more immersive, with the magic circle and card deck as the visual center. Ensure all Chinese text remains readable and no UI text overlaps with decorative elements. Keep the app practical: question input, draw card, reveal result, reading, history, card library, and settings should all remain clear and tappable.
+Refine the prototype to feel closer to the provided visual assets: more pearly white and sakura pink, more delicate warm-gold linework, less generic tarot darkness. Make the ritual screen more immersive, with the magic circle and Clow card orbit as the visual center. Ensure all Chinese text remains readable and no UI text overlaps with decorative elements. Keep the app practical: question input, draw card, reveal result, reading, history, card library, and settings should all remain clear and tappable.
 ```
-

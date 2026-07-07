@@ -2,7 +2,7 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#121212" />
     <title>ClowTarot</title>
     <link rel="icon" type="image/png" href="./assets/icon.png" />
@@ -13,32 +13,30 @@
   </head>
   <body>
     <main class="app-shell">
-      <section class="oracle-stage" aria-label="库洛牌抽牌区域">
+      <section class="oracle-stage" aria-label="抽牌区域">
         <header class="topbar">
           <img class="brand-logo" src="./assets/logo.png" alt="ClowTarot｜今日库洛牌" />
         </header>
 
         <div class="action-panel">
           <button class="primary-button draw-button" id="drawButton" type="button" aria-label="立即抽牌"></button>
-          <button class="seal-button" id="sealButton" type="button" aria-label="封印问题">封印问题</button>
         </div>
 
-        <div class="gesture-grid">
-          <section class="deck-zone" id="deckZone" aria-label="库洛牌堆俯视区">
-            <div class="idle-magic-circle" id="idleMagicCircle" aria-hidden="true"></div>
-            <div class="deck" id="deck" role="button" tabindex="0" aria-label="待抽牌堆"></div>
+        <div class="oracle-grid">
+          <section class="deck-zone" id="deckZone" aria-label="库洛牌环区域">
+            <button class="ritual-start-hotspot" id="ritualStartHotspot" type="button" aria-label="启动牌环"></button>
             <div class="tableau" id="tableau" aria-label="摊开的库洛牌">
               <div class="magic-circle" id="magicCircle"></div>
-              <div class="selection-frame" id="selectionFrame"></div>
             </div>
             <div class="drawn-cards-stage" id="drawnCardsStage" aria-label="抽出的库洛牌"></div>
-            <p class="deck-hint" id="deckHint">点击立即占卜，启动牌环</p>
+            <p class="deck-hint" id="deckHint">点击立即占卜或库洛牌，启动牌阵</p>
           </section>
         </div>
       </section>
 
       <aside class="card-bubble" id="cardBubble" aria-label="提问气泡">
         <form class="question-form" id="questionForm">
+          <label class="question-label" for="questionInput">请写下此刻想问的问题</label>
           <textarea id="questionInput" maxlength="240" placeholder="例如：我该如何看待现在这段关系？"></textarea>
           <button class="question-submit" type="submit">封印问题</button>
         </form>
@@ -51,14 +49,9 @@
             <p class="eyebrow">Reading</p>
             <h2 id="readingTitle"></h2>
           </div>
-          <div class="reading-actions">
-            <button class="icon-button" id="copyButton" type="button" aria-label="复制解读" title="复制解读">
-              <span aria-hidden="true">⧉</span>
-            </button>
-            <button class="icon-button" id="closeReadingButton" type="button" aria-label="关闭解读" title="关闭解读">
-              <span aria-hidden="true">✕</span>
-            </button>
-          </div>
+          <button class="icon-button" id="copyButton" type="button" aria-label="复制解读" title="复制解读">
+            <span aria-hidden="true">⧉</span>
+          </button>
         </div>
         <div class="interpretation" id="interpretation"></div>
       </aside>

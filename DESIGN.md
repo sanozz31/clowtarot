@@ -524,4 +524,3 @@ When generating a new screen, follow this compact instruction:
 For Stitch specifically:
 
 > Generate iPhone 15 app screens for 今日库洛牌: 今日提问, 抽牌仪式, 牌面揭示, 解读结果, 历史, 牌库, 设置. Use the DESIGN.md tokens and existing assets as visual references. The product should feel pink-white-gold, luminous, gentle, ceremonial, and highly readable in Simplified Chinese.
-

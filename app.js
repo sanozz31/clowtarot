@@ -71,18 +71,16 @@ const deepSeekConfig = {
   maxTokens: 980
 };
 
-const roles = {
-  single: [""]
-};
-
 const state = {
-  spread: "single",
   ritualStage: "idle",
   tableauCards: [],
   selectedIndex: 0,
-  selectedIndices: [],
   pendingCards: [],
   pendingReading: null,
+  pendingReadingPromise: null,
+  pendingReadingReady: false,
+  pendingReadingSaved: false,
+  readingRequestId: 0,
   question: "",
   drawnAt: "",
   isReadingLoading: false,
@@ -95,19 +93,16 @@ const state = {
   orbitLift: 92,
   reduceMotion: false,
   orbitStopped: false,
-  orbitStoppedAt: 0,
   orbitCards: [],
   _enhancedLift: 0,
-  _waveSetup: false,
   history: JSON.parse(localStorage.getItem("clowTarotHistory") || "[]")
 };
 
 const els = {
   draw: document.querySelector("#drawButton"),
-  deck: document.querySelector("#deck"),
+  ritualStart: document.querySelector("#ritualStartHotspot"),
   deckZone: document.querySelector("#deckZone"),
   tableau: document.querySelector("#tableau"),
-  selection: document.querySelector("#selectionFrame"),
   drawnStage: document.querySelector("#drawnCardsStage"),
   deckHint: document.querySelector("#deckHint"),
   interpretation: document.querySelector("#interpretation"),
@@ -121,28 +116,18 @@ const els = {
   apiForm: document.querySelector("#apiForm"),
   apiKeyInput: document.querySelector("#apiKeyInput"),
   apiSkip: document.querySelector("#apiSkip"),
-  sealBtn: document.querySelector("#sealButton"),
-  closeReading: document.querySelector("#closeReadingButton"),
 };
+
+const actionHiddenStages = new Set(["spread", "stopped", "highlighted", "drawn"]);
 
 els.draw.addEventListener("click", () => {
   if (state.ritualStage === "revealed") resetRitual();
-  else advanceRitual();
+  else advanceFallbackRitual();
 });
-els.sealBtn.addEventListener("click", () => {
-  sealQuestion();
-  els.deckHint.textContent = getHint();
+els.ritualStart.addEventListener("click", () => {
+  if (state.ritualStage === "idle") advanceFallbackRitual();
 });
-els.closeReading.addEventListener("click", () => {
-  document.body.classList.remove("reading-visible");
-});
-els.deck.addEventListener("click", advanceRitual);
-els.deck.addEventListener("keydown", (event) => {
-  if (event.key === "Enter" || event.key === " ") {
-    event.preventDefault();
-    advanceRitual();
-  }
-});
+document.addEventListener("click", handleIdleStartClick, true);
 els.copy.addEventListener("click", copyReading);
 els.questionForm.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -155,33 +140,31 @@ els.apiForm.addEventListener("submit", (event) => {
 els.apiSkip.addEventListener("click", hideDeepSeekModal);
 els.tableau.addEventListener("pointermove", handlePointerSelect);
 els.tableau.addEventListener("click", () => {
-  if (state.ritualStage === "spread") stopOrbit("点击停牌：再次点击增强这张牌");
+  if (state.ritualStage === "spread") stopOrbit();
 });
 els.drawnStage.addEventListener("click", () => {
-  if (state.ritualStage === "drawn" || state.ritualStage === "revealed") {
-    document.body.classList.add("reading-visible");
-    els.draw.parentElement.style.opacity = "1";
-    els.draw.parentElement.style.pointerEvents = "auto";
-    if (state.ritualStage === "drawn") revealPendingReading();
-  }
+  if (state.ritualStage === "drawn") revealPendingReading();
 });
 
 resetRitual();
 initDeepSeekModal();
 
-function getHint() {
-  if (document.body.classList.contains("question-visible")) {
-    return "请写下此刻的问题";
-  }
+function getFallbackHint() {
   const hints = {
-    idle: "点击启动牌环",
-    spread: "点击牌环，选择库洛牌",
-    stopped: "点击抽出这张库洛牌",
+    idle: "点击立即占卜或库洛牌，启动牌阵",
+    spread: "点击牌阵，选择库洛牌",
+    stopped: "点击抽出库洛牌",
     highlighted: "点击库洛牌，封印解除！",
     drawn: "点击库洛牌，牌意显现",
     revealed: "点击立即占卜，开始下一轮"
   };
   return hints[state.ritualStage] || hints.idle;
+}
+
+function handleIdleStartClick(event) {
+  if (state.ritualStage !== "idle") return;
+  if (event.target.closest("button, textarea, input, a, .api-modal")) return;
+  advanceFallbackRitual();
 }
 
 function resetRitual() {
@@ -193,87 +176,25 @@ function resetRitual() {
   state.selectedIndex = 0;
   state.pendingCards = [];
   state.pendingReading = null;
+  state.pendingReadingPromise = null;
+  state.pendingReadingReady = false;
+  state.pendingReadingSaved = false;
+  state.readingRequestId += 1;
   state.question = "";
   state.drawnAt = "";
   state.isReadingLoading = false;
   state.tableauCards = createTableau();
   state.orbitStopped = false;
-  state._enhancedLift = 0;
   els.deckZone.className = "deck-zone idle";
-  populateIdleDeck();
-  els.deckHint.textContent = getHint();
+  syncRitualUi();
+  els.deckHint.textContent = getFallbackHint();
   els.drawnStage.innerHTML = "";
   if (els.bubbleText) els.bubbleText.textContent = "";
   if (els.questionInput) els.questionInput.value = "";
-  document.body.classList.remove("reading-visible", "question-fading");
+  document.body.classList.remove("reading-visible", "question-fading", "reading-pending");
   document.body.classList.add("question-visible");
-  els.draw.parentElement.style.opacity = "";
-  els.draw.parentElement.style.pointerEvents = "";
-  // idle 态清空 tableau，不渲染牌环
-  els.tableau.querySelectorAll(".gesture-card").forEach((node) => node.remove());
-  els.magicCircle.classList.remove("visible");
+  renderTableau();
   stopOrbitAnimation();
-  hideSelection();
-}
-
-function populateIdleDeck() {
-  els.deck.innerHTML = "";
-  const count = 18;
-  const center = (count - 1) / 2; // 8.5
-  const maxArc = 14;   // 最大下沉 px
-  const maxTilt = 5.5;  // 最外侧偏转 deg
-  for (let i = 0; i < count; i++) {
-    const card = document.createElement("div");
-    card.className = "deck-card";
-    // 弧形：中间高两边低
-    const distAbs = Math.abs(i - center) / center;
-    const arcY = distAbs * distAbs * maxArc;
-    // 旋转：左侧左偏、右侧右偏、中间正
-    const signedDist = (i - center) / center;
-    const tilt = signedDist * maxTilt;
-    card.style.setProperty("--arc-y", arcY.toFixed(1) + "px");
-    card.style.setProperty("--arc-rotate", tilt.toFixed(2) + "deg");
-    card.style.setProperty("--wave-scale", "1");
-    els.deck.appendChild(card);
-  }
-  setupDeckWave();
-}
-
-function setupDeckWave() {
-  if (state._waveSetup) return;
-  state._waveSetup = true;
-  const influence = 100;
-  const maxScale = 0.26;
-
-  function updateWave(clientX) {
-    const cards = els.deck.querySelectorAll(".deck-card");
-    if (!cards.length) return;
-    const deckRect = els.deck.getBoundingClientRect();
-    const mouseX = clientX - deckRect.left;
-    cards.forEach((card) => {
-      const cr = card.getBoundingClientRect();
-      const cx = cr.left + cr.width / 2 - deckRect.left;
-      const dist = Math.abs(mouseX - cx);
-      if (dist < influence) {
-        const t = dist / influence;
-        const s = 1 + maxScale * Math.cos(t * Math.PI / 2);
-        card.style.setProperty("--wave-scale", s.toFixed(3));
-      } else {
-        card.style.setProperty("--wave-scale", "1");
-      }
-    });
-  }
-
-  function resetWave() {
-    els.deck.querySelectorAll(".deck-card").forEach((c) => c.style.setProperty("--wave-scale", "1"));
-  }
-
-  els.deck.addEventListener("mousemove", (e) => updateWave(e.clientX));
-  els.deck.addEventListener("mouseleave", resetWave);
-  els.deck.addEventListener("touchmove", (e) => {
-    if (e.touches.length) updateWave(e.touches[0].clientX);
-  }, { passive: true });
-  els.deck.addEventListener("touchend", resetWave);
 }
 
 function initDeepSeekModal() {
@@ -311,46 +232,37 @@ function sealQuestion() {
     state.questionFadeTimer = null;
   }, 1000);
   renderQuestionBubble();
-  els.deckHint.textContent = getHint();
   return state.question;
 }
 
-function spreadTableau() {
+function spreadTableau(message) {
   sealQuestion();
   state.ritualStage = "spread";
-  state.selectedIndices = [];
   state.orbitStopped = false;
   markStageChange();
   els.deckZone.className = "deck-zone spread";
-  els.deckHint.textContent = getHint();
-  // 隐藏立即占卜按钮，解读显现时再出现
-  els.draw.parentElement.style.opacity = "0";
-  els.draw.parentElement.style.pointerEvents = "none";
-  // 等横向牌堆 scatter 动画播完（~350ms），再渲染牌环并开始旋转
-  window.setTimeout(() => {
-    renderTableau();
-    startOrbit();
-  }, 360);
+  els.deckHint.textContent = message || getFallbackHint();
+  renderTableau();
+  startOrbit();
 }
 
 function extractSelection() {
-  let isOrbitDraw = state.ritualStage === "stopped" || state.ritualStage === "highlighted" || state.orbitStopped;
   if (state.ritualStage === "spread") {
     stopOrbit();
-    isOrbitDraw = true;
   }
 
   const cards = cardsFromSelection();
   state.pendingCards = cards;
   state.drawnAt = new Date().toLocaleString("zh-CN", { hour12: false });
   state.pendingReading = buildReading(cards, state.question, state.drawnAt);
+  startPendingReadingRequest(cards, state.question, state.drawnAt);
   state.ritualStage = "drawn";
   markStageChange();
   els.deckZone.className = "deck-zone drawn";
-  els.deckHint.textContent = getHint();
+  els.deckHint.textContent = getFallbackHint();
   animateChosenCard();
   renderCards(cards);
-  els.title.textContent = "牌已抽出，点击卡牌查看牌意";
+  els.title.textContent = "牌已抽出，等待解读";
   els.interpretation.innerHTML = `<p>牌已经离开牌环。等它翻到正面后，点击卡牌，牌意会在这里显现。</p>`;
   document.body.classList.remove("reading-visible");
 }
@@ -361,11 +273,13 @@ async function revealPendingReading() {
   renderQuestionBubble();
   els.title.textContent = "牌意已显现";
   document.body.classList.add("reading-visible");
-  renderInterpretation([{ title: "DeepSeek 解读生成中", text: "库洛牌讯息已经显现，正在把问题、牌面、正逆位与抽卡时间交给 DeepSeek 整理成固定模板。" }]);
+  document.body.classList.add("reading-pending");
+  if (!state.pendingReadingReady) {
+    renderInterpretation([{ title: "DeepSeek 解读生成中", text: "库洛牌讯息已经提前送出，正在等待返回。如果它已经完成，牌意会直接显现。" }]);
+  }
   try {
-    const aiText = await requestDeepSeekReading(state.pendingCards, state.question, state.drawnAt);
-    if (aiText) {
-      state.pendingReading = textToReading(aiText);
+    if (state.pendingReadingPromise) {
+      state.pendingReading = await state.pendingReadingPromise;
     }
   } catch (error) {
     state.pendingReading = [
@@ -374,24 +288,54 @@ async function revealPendingReading() {
     ];
   } finally {
     renderInterpretation(state.pendingReading);
-    saveHistory(state.pendingCards, state.pendingReading);
-    saveMarkdownRecord(state.question, state.pendingReading);
+    if (!state.pendingReadingSaved) {
+      state.pendingReadingSaved = true;
+      saveHistory(state.pendingCards, state.pendingReading);
+      saveMarkdownRecord(state.question, state.pendingReading);
+    }
     state.isReadingLoading = false;
     state.ritualStage = "revealed";
     markStageChange();
     els.deckZone.className = "deck-zone drawn revealed";
-    els.deckHint.textContent = getHint();
+    els.deckHint.textContent = getFallbackHint();
+    document.body.classList.remove("reading-pending");
   }
+}
+
+function startPendingReadingRequest(cards, question, drawnAt) {
+  const requestId = state.readingRequestId + 1;
+  state.readingRequestId = requestId;
+  state.pendingReadingReady = false;
+  state.pendingReadingSaved = false;
+  const fallbackReading = buildReading(cards, question, drawnAt);
+
+  state.pendingReadingPromise = requestDeepSeekReading(cards, question, drawnAt)
+    .then((aiText) => (aiText ? textToReading(aiText) : fallbackReading))
+    .catch(() => [
+      { title: "DeepSeek 暂不可用", text: "未能连接到 DeepSeek 或尚未配置 API Key。本次先使用本地固定模板完成解读。" },
+      ...fallbackReading
+    ])
+    .then((reading) => {
+      if (state.readingRequestId === requestId) {
+        state.pendingReading = reading;
+        state.pendingReadingReady = true;
+      }
+      return reading;
+    });
 }
 
 function renderQuestionBubble() {
   if (!els.bubbleText) return;
-  els.bubbleText.textContent = state.question || "此刻我需要看见什么讯息？";
+  els.bubbleText.textContent = "";
+  const text = document.createElement("span");
+  text.className = "bubble-question-text";
+  text.textContent = state.question || "此刻我需要看见什么讯息？";
+  els.bubbleText.appendChild(text);
 }
 
-function advanceRitual() {
-  if (state.ritualStage === "idle") spreadTableau();
-  else if (state.ritualStage === "spread") stopOrbit("点击停牌：再次点击增强这张牌");
+function advanceFallbackRitual() {
+  if (state.ritualStage === "idle") spreadTableau("点击牌阵，选择库洛牌");
+  else if (state.ritualStage === "spread") stopOrbit();
   else if (state.ritualStage === "stopped") enhanceCard();
   else if (state.ritualStage === "highlighted") extractSelection();
   else if (state.ritualStage === "drawn") revealPendingReading();
@@ -408,20 +352,6 @@ function saveHistory(cards, reading) {
   });
   state.history = state.history.slice(0, 8);
   localStorage.setItem("clowTarotHistory", JSON.stringify(state.history));
-  renderHistory();
-}
-
-function drawCards(count) {
-  const pool = [...deck];
-  return Array.from({ length: count }, (_, index) => {
-    const randomIndex = Math.floor(Math.random() * pool.length);
-    const card = pool.splice(randomIndex, 1)[0];
-    return {
-      ...card,
-      role: roles[state.spread][index],
-      reversed: Math.random() > 0.72
-    };
-  });
 }
 
 function createTableau() {
@@ -440,8 +370,7 @@ function createTableau() {
 
 function cardsFromSelection() {
   return [{
-    ...state.tableauCards[state.selectedIndex],
-    role: roles.single[0]
+    ...state.tableauCards[state.selectedIndex]
   }];
 }
 
@@ -483,6 +412,7 @@ async function requestDeepSeekReading(cards, question, drawnAt) {
   const card = cards[0];
   const orientation = card.reversed ? "逆位" : "正位";
   const meaning = card.reversed ? card.reversedMeaning : card.upright;
+  const sourceLabel = "点击抽卡";
   const prompt = [
     "你是一个温柔、清醒、固定格式输出的库洛牌解读助手。",
     "请严格按以下固定模板输出中文，不要添加模板外的标题，不要使用 Markdown 列表符号：",
@@ -494,7 +424,7 @@ async function requestDeepSeekReading(cards, question, drawnAt) {
     "【行动提示】给出 2 条具体、可执行、温柔但不空泛的建议。",
     "",
     `问题：${question || "此刻我需要看见什么讯息？"}`,
-    `抽卡方式：点击抽卡`,
+    `抽卡方式：${sourceLabel}`,
     `抽卡时间：${drawnAt}`,
     `卡牌：${card.name} / ${card.symbol}`,
     `正逆位：${orientation}`,
@@ -565,21 +495,25 @@ function renderCards(cards) {
 function markStageChange() {
   state._enhancedLift = 0;
   lastHighlightedIndex = -1;
-  lastPointerIndex = -1;
+  syncRitualUi();
+}
+
+function syncRitualUi() {
+  document.body.classList.toggle("ritual-action-hidden", actionHiddenStages.has(state.ritualStage));
+  document.body.dataset.ritualStage = state.ritualStage;
 }
 
 function renderTableau() {
-  els.tableau.querySelectorAll(".gesture-card").forEach((node) => node.remove());
+  els.tableau.querySelectorAll(".orbit-card").forEach((node) => node.remove());
   state.tableauCards.forEach((card, index) => {
     const button = document.createElement("button");
-    button.className = "gesture-card";
+    button.className = "orbit-card";
     button.type = "button";
     button.dataset.index = String(index);
     button.style.setProperty("--i", index);
     button.innerHTML = `
-      <span class="gesture-card-face" style="background-image: url('${card.image}')"></span>
-      <span class="gesture-card-back"></span>
-      <span class="card-pointer"></span>
+      <span class="orbit-card-face" style="background-image: url('${card.image}')"></span>
+      <span class="orbit-card-back"></span>
     `;
     button.addEventListener("pointerenter", () => {
       if (state.ritualStage === "spread") highlightCard(index);
@@ -591,7 +525,7 @@ function renderTableau() {
       event.stopPropagation();
       if (state.ritualStage === "spread") {
         state.selectedIndex = index;
-        stopOrbit("点击停牌：再次点击增强这张牌");
+        stopOrbit();
       } else if (state.ritualStage === "stopped" && index === state.selectedIndex) {
         enhanceCard();
       } else if (state.ritualStage === "highlighted" && index === state.selectedIndex) {
@@ -600,7 +534,7 @@ function renderTableau() {
     });
     els.tableau.appendChild(button);
   });
-  state.orbitCards = Array.from(els.tableau.querySelectorAll(".gesture-card"));
+  state.orbitCards = Array.from(els.tableau.querySelectorAll(".orbit-card"));
   updateOrbitCards();
 }
 
@@ -623,17 +557,15 @@ function startOrbit() {
   state.orbitFrame = requestAnimationFrame(tick);
 }
 
-function stopOrbit(message = "牌环已停下：再次点击抽出这张牌") {
+function stopOrbit(message = "点击抽出库洛牌") {
   state.orbitStopped = true;
   stopOrbitAnimation();
   measureOrbit();
   state.selectedIndex = findFrontCardIndex();
-  state.selectedIndices = [state.selectedIndex];
   state.ritualStage = "stopped";
-  state.orbitStoppedAt = Date.now();
   markStageChange();
   els.deckZone.className = "deck-zone spread stopped";
-  els.deckHint.textContent = getHint();
+  els.deckHint.textContent = message;
   smoothStopToCard(state.selectedIndex);
   highlightCard(state.selectedIndex);
 }
@@ -664,11 +596,11 @@ function smoothStopToCard(targetIndex) {
   state.orbitFrame = requestAnimationFrame(decelerate);
 }
 
-function enhanceCard() {
+function enhanceCard(message = "点击库洛牌，封印解除！") {
   state.ritualStage = "highlighted";
   markStageChange();
   els.deckZone.className = "deck-zone spread stopped highlighted";
-  els.deckHint.textContent = getHint();
+  els.deckHint.textContent = message;
   updateOrbitCards();
   animateEnhancedLift();
 }
@@ -706,10 +638,9 @@ function animateChosenCard() {
 
 function measureOrbit() {
   const rect = els.tableau.getBoundingClientRect();
-  const isMobile = window.innerWidth < 768;
-  state.orbitRadiusX = Math.max(isMobile ? 130 : 140, Math.min(rect.width * 0.48, 500));
-  state.orbitRadiusY = Math.max(isMobile ? 45 : 50, Math.min(rect.height * 0.2, 92));
-  state.orbitLift = Math.max(isMobile ? 45 : 50, Math.min(rect.height * 0.2, 98));
+  state.orbitRadiusX = Math.min(rect.width * 0.48, 500);
+  state.orbitRadiusY = Math.min(rect.height * 0.2, 92);
+  state.orbitLift = Math.min(rect.height * 0.2, 98);
 }
 
 function updateOrbitCards() {
@@ -728,9 +659,7 @@ function updateOrbitCards() {
     const x = Math.sign(rawX) * Math.pow(Math.abs(rawX), exponent);
     const y = depth;
     const visualDepth = (depth + 1) / 2;
-    const scaleFloor = window.innerWidth < 768 ? 0.68 : 0.55;
-    const scaleRange = 1 - scaleFloor;
-    const scale = scaleFloor + visualDepth * visualDepth * scaleRange;
+    const scale = 0.55 + visualDepth * visualDepth * 0.45;
     const opacity = 1;
     const pitch = -2 + frontAmount * 3;
     const isSelected = index === state.selectedIndex && state.orbitStopped;
@@ -785,15 +714,14 @@ function normalizeAngle(angle) {
 }
 
 let lastHighlightedIndex = -1;
-let lastPointerIndex = -1;
-function updateSelectionFromPoint(point, showPointer = false) {
+function updateSelectionFromPoint(point) {
   if (state.ritualStage !== "spread") return;
   const rect = els.tableau.getBoundingClientRect();
   const x = rect.left + point.x * rect.width;
   const y = rect.top + point.y * rect.height;
   let closest = 0;
   let closestDistance = Infinity;
-  els.tableau.querySelectorAll(".gesture-card").forEach((card) => {
+  els.tableau.querySelectorAll(".orbit-card").forEach((card) => {
     const cardRect = card.getBoundingClientRect();
     const centerX = cardRect.left + cardRect.width / 2;
     const centerY = cardRect.top + cardRect.height / 2;
@@ -807,19 +735,6 @@ function updateSelectionFromPoint(point, showPointer = false) {
   if (closest !== lastHighlightedIndex) {
     lastHighlightedIndex = closest;
     highlightCard(closest);
-  }
-  moveSelectionFrame(x, y);
-
-  if (showPointer && closest !== lastPointerIndex) {
-    lastPointerIndex = closest;
-    els.tableau.querySelectorAll(".gesture-card").forEach((card) => {
-      card.classList.toggle("pointer-visible", Number(card.dataset.index) === closest);
-    });
-  } else if (!showPointer) {
-    lastPointerIndex = -1;
-    els.tableau.querySelectorAll(".gesture-card").forEach((card) => {
-      card.classList.remove("pointer-visible");
-    });
   }
 }
 
@@ -835,27 +750,10 @@ function handlePointerSelect(event) {
 function highlightCard(index) {
   state.selectedIndex = Math.max(0, Math.min(state.tableauCards.length - 1, index));
 
-  els.tableau.querySelectorAll(".gesture-card").forEach((card) => {
+  els.tableau.querySelectorAll(".orbit-card").forEach((card) => {
     const i = Number(card.dataset.index);
-    card.classList.toggle("hovered", i === state.selectedIndex && !state.selectedIndices.includes(i));
+    card.classList.toggle("hovered", i === state.selectedIndex && state.ritualStage === "spread");
   });
-
-  const target = els.tableau.querySelector(`[data-index="${state.selectedIndex}"]`);
-  if (!target) return;
-  const rect = target.getBoundingClientRect();
-  moveSelectionFrame(rect.left + rect.width / 2, rect.top + rect.height / 2, rect.width, rect.height);
-}
-
-function moveSelectionFrame(centerX, centerY, width = 90, height = 132) {
-  const rect = els.tableau.getBoundingClientRect();
-  els.selection.style.opacity = "1";
-  els.selection.style.width = `${width + 16}px`;
-  els.selection.style.height = `${height + 16}px`;
-  els.selection.style.transform = `translate(${centerX - rect.left - (width + 16) / 2}px, ${centerY - rect.top - (height + 16) / 2}px)`;
-}
-
-function hideSelection() {
-  els.selection.style.opacity = "0";
 }
 
 function renderInterpretation(reading) {
@@ -875,45 +773,6 @@ function escapeHTML(value) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
-}
-
-function renderHistory() {
-  if (!els.history) return;
-  if (!state.history.length) {
-    els.history.innerHTML = `<p class="card-orientation">暂无记录</p>`;
-    return;
-  }
-
-  els.history.innerHTML = state.history
-    .map((item) => {
-      const names = item.cards.map((card) => `${card.name}${card.reversed ? "逆" : "正"}`).join(" / ");
-      return `
-        <article class="history-item">
-          <button type="button" data-history-id="${item.id}">
-            ${item.question || "未命名提问"}
-            <small>${names} · ${item.time}</small>
-          </button>
-        </article>
-      `;
-    })
-    .join("");
-
-  els.history.querySelectorAll("button").forEach((button) => {
-    button.addEventListener("click", () => restoreHistory(button.dataset.historyId));
-  });
-}
-
-function restoreHistory(id) {
-  const item = state.history.find((entry) => entry.id === id);
-  if (!item) return;
-  if (els.question) els.question.value = item.question;
-  renderCards(item.cards);
-  els.interpretation.innerHTML = item.text
-    .split("\n")
-    .map((line) => `<p>${escapeHTML(line)}</p>`)
-    .join("");
-  els.title.textContent = "已载入历史解读";
-  document.body.classList.add("reading-visible");
 }
 
 async function saveMarkdownRecord(question, reading) {

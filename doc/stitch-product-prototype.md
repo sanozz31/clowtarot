@@ -40,21 +40,21 @@
 
 ### 2. 抽牌仪式
 
-目的：把原网页的牌堆、魔法阵转为手机可操作体验。
+目的：把原网页的魔法阵与库洛牌环转为手机可操作体验。
 
 内容：
 - 沉浸式粉白云海背景。
 - 中央金色魔法阵。
-- 牌背叠放在魔法阵中心。
+- 库洛牌围绕魔法阵形成牌阵。
 - 顶部显示用户问题的折叠气泡。
-- 底部提示：「轻触牌堆，唤醒牌阵」。
-- 第一阶段点击牌堆，牌组展开为环形或扇形。
-- 第二阶段点击选择牌。
+- 底部提示：「点击立即占卜或库洛牌，启动牌阵」。
+- 第一阶段点击库洛牌，牌组展开为环形牌阵。
+- 第二阶段点击想选择的牌。
 - 第三阶段点击中心按钮「抽出这张牌」。
 
 交互：
-- Tap deck: from stacked deck to spread.
-- Tap card: active card gets larger with glow.
+- Tap Clow card: start the card orbit.
+- Tap a card: active card gets larger with glow.
 - Tap selected card or CTA: draw card.
 - Use subtle shimmer and petal particles, but do not make text hard to read.
 
@@ -122,7 +122,7 @@
 
 ### 7. 设置 / 隐私
 
-目的：解释 API、数据保存方式。
+目的：解释 API 和数据保存方式。
 
 内容：
 - DeepSeek API Key 设置，输入框和保存按钮。
@@ -191,4 +191,3 @@
 ## Stitch 生成目标
 
 生成一个高保真移动端 APP 原型，包含上述 7 个核心屏幕。优先 iPhone 15 尺寸，中文 UI，适合后续导出前端代码或同步到 Figma。
-
