@@ -36,13 +36,13 @@ ClowTarot 是一个纯静态的互动库洛牌网页应用。它把点击抽牌�
 
 ## DeepSeek 配置
 
-在浏览器控制台写入：
+首次打开应用时，如果还没有配置 DeepSeek API Key，页面会自动弹出配置窗口。
 
-```js
-localStorage.setItem("clowTarotDeepSeekApiKey", "你的 DeepSeek API Key");
-```
+1. 在弹窗中粘贴你的 DeepSeek API Key。
+2. 点击保存后即可使用 AI 牌意解读。
+3. 如果暂时不配置，也可以关闭弹窗，应用会使用本地模板生成解读。
 
-注意：这是纯静态前端接入方式，API Key 会暴露在浏览器里。正式公开部署时，更推荐把 DeepSeek 请求放到自己的 Worker、Serverless Function 或后端代理中。
+注意：当前版本会把 API Key 保存在本机浏览器 / 桌面应用的本地存储中，不会上传到项目服务器。若后续做公开在线版本，再考虑接入 Worker、Serverless Function 或后端代理隐藏 Key。
 
 ## 项目结构
 
