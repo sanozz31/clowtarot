@@ -1,5 +1,11 @@
 # ClowTarot
 
+> ⚠️ **安装必读（macOS）**：本 App 未做 Apple 签名/公证，从 [Releases](https://github.com/sanozz31/clowtarot/releases) 下载 dmg 安装后，首次打开会提示「**已损坏，无法打开**」。这是 Gatekeeper 对未签名 App 的拦截，**并非文件损坏**。拖入 Applications 后，在终端执行一次即可正常打开（每次装新版都要执行）：
+>
+> ```bash
+> xattr -dr com.apple.quarantine /Applications/今日库洛牌.app
+> ```
+
 ClowTarot 是一个纯静态的互动库洛牌网页应用。它把点击抽牌、库洛牌面展示、开场提问和 DeepSeek 牌意解读整合在一个可直接部署的前端项目里。
 
 项目当前包含 54 张库洛牌、单张抽牌流程、牌面图片、问题气泡、牌意解读弹窗、复制解读和本地历史记录。
@@ -60,9 +66,12 @@ localStorage.setItem("clowTarotDeepSeekApiKey", "你的 DeepSeek API Key");
 
 项目中的界面素材由 GPT Image 2 生成。卡牌相关素材源自网络，仅用于个人学习、展示与非商用场景。
 
-## 隐私说明
+## 免责声明与隐私
 
-牌意历史记录保存在本机浏览器的 `localStorage` 中。
+- 本应用的抽牌与 AI 解读内容仅供娱乐、自我反思和灵感记录，不构成医疗、心理、法律、财务、投资或其他专业建议。
+- 牌意历史记录和 DeepSeek API Key 会保存在本机 `localStorage` 中；桌面版导出的 Markdown 记录会保存到 `~/Documents/今日库洛牌/records/`。
+- 使用 DeepSeek 解读时，你输入的问题、抽到的牌和固定提示词会发送给你配置的第三方 AI 服务；不配置 API Key 时会使用本地模板回退。
+- 详细说明请阅读：[免责声明与风险提示](./DISCLAIMER.md)、[隐私与数据安全说明](./PRIVACY.md)。
 
 ## 作者
 
